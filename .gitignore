@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+public/pdf/
+public/icons/livret/
+
+# Local
+.env
+*.zip
+*:Zone.Identifier
+7wonders-companion/

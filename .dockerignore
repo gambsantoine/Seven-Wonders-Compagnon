@@ -1,0 +1,15 @@
+7wonders-companion/
+node_modules/
+.git/
+.gitignore
+*.zip
+*Zone.Identifier
+.env
+.env.*
+Dockerfile
+docker-compose*.yml
+.dockerignore
+README.md
+LICENSE
+test/
+.DS_Store

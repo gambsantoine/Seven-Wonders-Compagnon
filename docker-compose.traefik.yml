@@ -1,0 +1,13 @@
+# Override pour le mode Traefik : rattache le service au réseau externe de Traefik.
+#   docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d --build
+# Le réseau doit déjà exister (créé par la stack Traefik).
+services:
+  app:
+    networks:
+      - default
+      - traefik
+
+networks:
+  traefik:
+    name: ${TRAEFIK_NETWORK:-mg_traefik}
+    external: true

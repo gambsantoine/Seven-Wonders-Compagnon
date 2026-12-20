@@ -1,0 +1,33 @@
+# Compagnon 7 Wonders
+#
+# Sans Traefik (par défaut) :
+#   docker compose up -d --build            -> http://localhost:${HOST_PORT:-3000}
+#
+# Avec Traefik (réseau externe ajouté par l'override) :
+#   TRAEFIK_ENABLE=true dans .env, puis
+#   docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d --build
+#
+# Les labels Traefik sont toujours présents mais inactifs tant que TRAEFIK_ENABLE=false.
+# L'appli n'utilise pas de WebSocket (polling HTTP) ; si c'était le cas, Traefik les gère nativement.
+services:
+  app:
+    build: .
+    image: 7wonders-companion:latest
+    container_name: ${CONTAINER_NAME:-7wonders-companion}
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      PUBLIC_URL: ${PUBLIC_URL:-}         # URL publique sans / final (canonical, og:url, sitemap)
+      TRUST_PROXY: ${TRUST_PROXY:-0}   # mettre 1 derrière Traefik (lit X-Forwarded-For)
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    labels:
+      - "traefik.enable=${TRAEFIK_ENABLE:-false}"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-mg_traefik}"
+      - "traefik.http.routers.7wonders.rule=Host(`${APP_DOMAIN:-7w.localtest.me}`)"
+      - "traefik.http.routers.7wonders.entrypoints=${TRAEFIK_ENTRYPOINT:-web}"
+      - "traefik.http.routers.7wonders.tls=${TRAEFIK_TLS:-false}"
+      # En prod HTTPS, ajouter : traefik.http.routers.7wonders.tls.certresolver=<resolver>
+      - "traefik.http.routers.7wonders.service=7wonders"
+      - "traefik.http.services.7wonders.loadbalancer.server.port=3000"
