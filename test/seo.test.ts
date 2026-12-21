@@ -42,21 +42,20 @@ test('robots.txt annonce le sitemap, sitemap.xml liste la page', async () => {
   assert.match(sm.t, /<loc>https:\/\/7w\.exemple\.fr\/<\/loc>/);
   assert.match(sm.t, /<loc>https:\/\/7w\.exemple\.fr\/effect<\/loc>/);
   assert.match(sm.t, /<loc>https:\/\/7w\.exemple\.fr\/calcule<\/loc>/);
-  assert.ok(!sm.t.includes('calculateur'), 'alias non indexé');
+  assert.ok(!sm.t.includes('calculateur') && !sm.t.includes('/salle'), 'alias et affichage non indexés');
 });
 
-test('chaque vue a sa propre URL canonique ; /calculateur pointe vers /calcule', async () => {
+test('chaque vue indexée a sa propre URL canonique', async () => {
   const canon = async (u: string) => /<link rel="canonical" href="([^"]+)">/.exec((await ctx.req('GET', u)).t)?.[1];
   assert.equal(await canon('/'), 'https://7w.exemple.fr/');
   assert.equal(await canon('/effect'), 'https://7w.exemple.fr/effect');
   assert.equal(await canon('/calcule'), 'https://7w.exemple.fr/calcule');
-  assert.equal(await canon('/calculateur'), 'https://7w.exemple.fr/calcule');
-  assert.equal(await canon('/index.html'), 'https://7w.exemple.fr/');
+  assert.equal(await canon('/salle?room=ABCDE'), undefined, 'page non indexée : pas de canonique');
 });
 
 test('derrière un proxy, la limite de débit suit X-Forwarded-For', async () => {
   ctx.app.limiter.hits.set('203.0.113.9', { n: 600, reset: Date.now() + 60e3 });
-  assert.equal((await ctx.req('GET', '/', { headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.1' } })).s, 429);
-  assert.equal((await ctx.req('GET', '/', { headers: { 'x-forwarded-for': '198.51.100.7' } })).s, 200);
-  assert.equal((await ctx.req('GET', '/')).s, 200);                   // sans en-tête : adresse du socket
+  assert.equal((await ctx.req('GET', '/api/r/NOPE9', { headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.1' } })).s, 429);
+  assert.equal((await ctx.req('GET', '/api/r/NOPE9', { headers: { 'x-forwarded-for': '198.51.100.7' } })).s, 404);
+  assert.equal((await ctx.req('GET', '/api/r/NOPE9')).s, 404);        // sans en-tête : adresse du socket
 });

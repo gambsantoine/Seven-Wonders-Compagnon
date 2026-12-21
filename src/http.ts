@@ -14,10 +14,10 @@ export function securityHeaders(csp: string): Headers {
   };
 }
 
-export interface SendOptions { cache?: string; withoutCsp?: boolean }
+export interface SendOptions { cache?: string; withoutCsp?: boolean; extra?: Headers }
 
 export function send(res: ServerResponse, status: number, body: string | Buffer, type: string, base: Headers, opts: SendOptions = {}): void {
-  const h: Headers = { ...base, 'Content-Type': type, 'Cache-Control': opts.cache ?? 'no-store' };
+  const h: Headers = { ...base, ...opts.extra, 'Content-Type': type, 'Cache-Control': opts.cache ?? 'no-store' };
   if (opts.withoutCsp) delete h['Content-Security-Policy'];   // le lecteur PDF du navigateur n'aime pas default-src 'none'
   res.writeHead(status, h);
   res.end(body);
@@ -54,4 +54,10 @@ export function readJsonBody(req: IncomingMessage, maxBytes: number): Promise<Bo
     });
     req.on('error', () => resolve({ ok: false, status: 400, error: 'bad_request' }));
   });
+}
+
+/** Redirection permanente (301). */
+export function redirect(res: ServerResponse, location: string, base: Headers): void {
+  res.writeHead(301, { ...base, Location: location, 'Cache-Control': 'public, max-age=86400' });
+  res.end();
 }

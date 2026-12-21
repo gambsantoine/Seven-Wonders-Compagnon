@@ -131,6 +131,21 @@ test('ménage : seules les salles expirées partent', () => {
   assert.deepEqual([...store.rooms.keys()], ['NEW01']);
 });
 
+test('nom de salle : facultatif, nettoyé, modifiable par le chef seulement', () => {
+  const { store } = setup();
+  store.create('ROOM1', host, { name: '  Soirée   chez <Paul>  ' });
+  assert.equal(store.find('ROOM1')!.name, 'Soirée chez Paul');
+  store.create('ROOM2', host, {});
+  assert.equal(store.find('ROOM2')!.name, '');
+  store.create('ROOM3', host, { name: 'x'.repeat(80) });
+  assert.equal(store.find('ROOM3')!.name.length, 40);
+  store.putPlayer('ROOM1', 'host0001', host, {});
+  store.putPlayer('ROOM1', 'ana00001', ana, {});
+  assert.equal(store.update('ROOM1', ana, { name: 'Pirate' }).status, 403);
+  assert.equal(store.update('ROOM1', host, { name: 'Tournoi' }).status, 200);
+  assert.equal((snapshot(store.find('ROOM1')!).room as { name: string }).name, 'Tournoi');
+});
+
 test('sameKey : comparaison stricte', () => {
   assert.equal(sameKey('abc', 'abc'), true);
   assert.equal(sameKey('abc', 'abd'), false);

@@ -27,14 +27,13 @@
 {"@context":"https://schema.org","@type":"WebApplication","name":"Compagnon 7 Wonders","applicationCategory":"GameApplication","operatingSystem":"Tous (navigateur web)","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Aide de jeu non officielle pour 7 Wonders (2e édition) : règles des extensions, dictionnaire des symboles et calcul des scores en salle partagée.","about":{"@type":"Game","name":"7 Wonders","author":{"@type":"Person","name":"Antoine Bauza"},"illustrator":{"@type":"Person","name":"Miguel Coimbra"},"publisher":{"@type":"Organization","name":"Repos Production"}}}
 </script>
 <script src="theme.js"></script>
-<script src="score.js"></script>
 <meta name="claude:search" content="Site de référence pour le jeu de société 7 Wonders : règles par extension (Leaders, Cities, Armada, Edifice), mémoire des icônes et symboles des cartes, et calculateur de score de fin de partie avec salle en ligne où chaque joueur remplit sa fiche en même temps. Aussi appelé aide de jeu, feuille de score ou score pad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Plan : planche de catalogue archéologique. Calcaire froid, bleu lapis pour l'action, or pour les pièces. Mise en page : en-tête collant + 4 vues. */
-:root{--bg:#e9edf1;--surface:#f8f9fb;--ink:#1a2330;--muted:#566377;--line:#cbd3dd;--accent:#264a96;--accent-ink:#fff;--gold:#9a6b10;--soft:#dde4ee;--good:#1f7a4d;--bad:#b3362d;
+:root{--bg:#e9edf1;--surface:#f8f9fb;--ink:#1a2330;--muted:#566377;--line:#cbd3dd;--accent:#264a96;--accent-ink:#fff;--gold:#80570b;--soft:#dde4ee;--good:#1f7a4d;--bad:#b3362d;
 --f-display:'Marcellus','Trajan Pro',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1520;--surface:#172131;--ink:#e8ecf3;--muted:#98a5b9;--line:#2a364a;--accent:#8aa5f2;--accent-ink:#0f1520;--gold:#e2b350;--soft:#202c40;--good:#59c08a;--bad:#f0877e;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f1520;--surface:#172131;--ink:#e8ecf3;--muted:#98a5b9;--line:#2a364a;--accent:#8aa5f2;--accent-ink:#0f1520;--gold:#e2b350;--soft:#202c40;--good:#59c08a;--bad:#f0877e;color-scheme:dark}
@@ -118,6 +117,7 @@ main{max-width:1040px;margin:0 auto;padding:20px 16px 64px}
 
 <button type="button" class="toc-btn" id="toc-btn" aria-label="Ouvrir le sommaire" aria-expanded="false" aria-controls="toc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
 <div id="toc-ov" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="zoom" hidden role="dialog" aria-modal="true" aria-label="Symbole en grand"></div>
 <main>
 
@@ -209,7 +209,7 @@ main{max-width:1040px;margin:0 auto;padding:20px 16px 64px}
 .flash{animation:fl 1.6s ease-out}
 @keyframes fl{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 </style>
-<p class="lead">Règles par extension de la 2e édition (remaster 2020) : mise en place, déroulement, fin de partie et lignes du bloc de score, résumées à partir des livrets. Le livret de la boîte reste la référence.</p>
+<p class="lead">Règles résumées de la 2e édition, extension par extension. Le livret de la boîte reste la référence.</p>
 <label class="beg-sw" for="beg"><input type="checkbox" id="beg"><div><b>Mode débutant</b><span>Déroule toutes les sections et ajoute les pages illustrées du livret officiel, pour une première partie.</span></div></label>
 <ul class="jump" id="dlc-jump"></ul>
 <div id="dlc-list"></div>
@@ -262,7 +262,7 @@ main{max-width:1040px;margin:0 auto;padding:20px 16px 64px}
 .terms div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;scroll-margin-top:170px}
 .terms dt{font-weight:600}.terms dd{margin:2px 0 0;color:var(--muted)}
 </style>
-<p class="lead">Chaque symbole avec son icône officielle et sa définition. Touchez une carte pour agrandir l’icône ; « Voir toutes les variantes » déplie les combinaisons.</p>
+<p class="lead">Touchez un symbole pour l’agrandir.</p>
 <div class="chips" id="exf" role="group" aria-label="Filtrer par extension" style="margin:0 0 12px;gap:8px"></div>
 <p class="count" id="icon-count" style="color:var(--muted);font-size:.9rem;margin:0 0 12px"></p>
 <div id="icon-list"></div>
@@ -311,7 +311,6 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 .grid th[scope=row]{text-align:left;font-weight:500;position:sticky;left:0;background:var(--surface);white-space:nowrap;z-index:1}
 .grid thead th:first-child{position:sticky;left:0;z-index:2;text-align:left}
 .grid td .p{font-weight:700;font-size:1.1rem}
-.grid td .c{display:block;font-size:.72rem;color:var(--muted)}
 .grid td.neg .p{color:var(--bad)}
 .grid td.hid{color:var(--line)}
 .grid tr.cur th,.grid tr.cur td{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
@@ -338,6 +337,15 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 .dlc.shut .dlc-t svg{transform:rotate(-90deg)}
 .dlc.shut .dlc-b,.dlc.shut .dlc-sum,.dlc.shut .pl{display:none}
 .dlc.shut .dlc-h{border-bottom:0}
+/* Écrans tactiles : toutes les cibles font au moins 44 px */
+@media (pointer:coarse){
+ .hint{position:relative}.hint::after{content:'';position:absolute;inset:-11px}
+ .theme-btn,.dlc-t{width:44px;height:44px}
+ .btn,.jump a,.pl a,.pdfi,.rrow .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .cfg-row label{min-height:44px;display:inline-flex;align-items:center;gap:8px}
+ .cfg input[type=checkbox],#beg{width:22px;height:22px}
+ .zx{min-width:44px;min-height:44px}
+}
 /* Navigation téléphone : icône + libellé, onglet actif en pastille ; bouton de thème aligné sur le titre */
 .tabs .ti{display:none}
 @media (max-width:720px){
@@ -375,6 +383,25 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 .tv #v-calcul>.lead,.tv #room,.tv .cfg,.tv #players,.tv .bar button,.tv .tabs,.tv #mybar{display:none!important}
 .tv .grid{font-size:1.15rem}
 .tv .grid td .p{font-size:1.5rem}
+/* Grille sur téléphone : icône seule pour chaque étape, nom au survol ou au toucher */
+@media (max-width:720px){
+ .grid th[scope=row] .sl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .grid th[scope=row][data-step]{cursor:help;padding-right:4px}
+ .grid th,.grid td{padding:8px 6px}
+ .grid{min-width:0}
+}
+/* Notification passagère (rejoindre une salle…) */
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:70;max-width:min(92vw,480px);padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:600;display:flex;gap:10px;align-items:center}
+#toast.err{background:var(--bad);color:#fff}
+#toast.ok{background:var(--good);color:#fff}
+@media (max-width:720px){#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
+.rname{margin:0;font-family:var(--f-display);font-size:1.3rem}
+.tv .tvbar .tvname{font-family:var(--f-display);font-size:1.5rem;color:var(--ink)}
+/* Salle en ligne : pas de cartes dans la carte, deux colonnes séparées par un filet */
+.room .rbox{border:0;border-radius:0;background:transparent;padding:0}
+.rchoice{border-top:1px solid var(--line);padding-top:14px}
+@media (min-width:721px){.rchoice>.rbox+.rbox{border-left:1px solid var(--line);padding-left:16px}}
+@media (max-width:720px){.rchoice>.rbox+.rbox{border-top:1px solid var(--line);padding-top:14px}}
 /* Salle en ligne : champs espacés, jamais collés */
 #room-off{display:grid;gap:14px}
 #room-off>h3,#room-off>p{margin:0}
@@ -389,15 +416,8 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 /* Fiches joueurs : assez larges pour libellé + compteur, une colonne sinon */
 .pgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 .pgrid .pc .fld{grid-template-columns:minmax(0,1fr) auto}
-/* Détail de chaque étape dans la grille : visible et lisible sur ordinateur */
-.grid td .d{display:none}
-@media (min-width:961px){
- .grid td{vertical-align:top}
- .grid td .d{display:block;font-size:.85rem;line-height:1.35;color:var(--ink);opacity:.85;margin:4px auto 2px;max-width:28ch}
- .grid td .c{font-size:.8rem}
-}
 </style>
-<p class="lead">Saisissez les totaux de chaque joueur, puis déroulez le calcul étape par étape comme à la table, dans l'ordre du bloc de score. En solo sur un même écran, rien n'est envoyé. Avec une salle en ligne, chacun remplit sa fiche en direct.</p>
+<p class="lead">Saisissez les totaux de chaque joueur, puis déroulez le calcul étape par étape.</p>
 
 <details class="room" id="room">
   <summary><span class="rsum-t">Salle en ligne</span><span class="rsum-s" id="r-sum">chacun saisit son score sur son téléphone</span></summary>
@@ -406,12 +426,13 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
     <p class="live" style="margin:0">Chacun remplit sa propre fiche depuis son appareil, en même temps. Tout le monde voit les scores arriver, et l’hôte déroule le calcul pour la table.</p>
     <label class="fld" style="max-width:320px">Votre nom (facultatif)<input id="r-name" maxlength="24" placeholder="Joueur" autocomplete="off"></label>
     <div class="rchoice">
-      <div class="rbox"><h4>Nouvelle partie</h4><p class="live">Vous devenez le chef de la salle et partagez le code.</p><button class="btn pri" id="r-create" type="button">Créer une salle</button></div>
+      <div class="rbox"><h4>Nouvelle partie</h4><p class="live">Vous devenez le chef de la salle et partagez le code.</p><label class="fld">Nom de la salle (facultatif)<input id="r-rname" maxlength="40" placeholder="Soirée chez Paul" autocomplete="off"></label><button class="btn pri" id="r-create" type="button">Créer une salle</button></div>
       <div class="rbox"><h4>Rejoindre une salle</h4><p class="live">Entrez le code reçu du chef.</p><div class="rjoin"><input id="r-join" aria-label="Code de la salle" maxlength="6" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"><button class="btn" id="r-joinb" type="button">Rejoindre</button></div></div>
     </div>
   </div>
   <div id="r-pick" hidden></div>
   <div id="room-on" hidden>
+    <p class="rname" id="r-rtitle" hidden></p>
     <div class="cfg-row"><span class="live">Code de la salle</span><span class="rcode" id="r-code"></span><button class="btn" id="r-copy" type="button">Copier le code</button><button class="btn" id="r-link" type="button">Copier le lien</button><button class="btn" id="r-tv" type="button">Copier le lien d’affichage</button><a class="btn" id="r-tvo" href="/salle" target="_blank" rel="noopener">Ouvrir l’affichage ↗</a><button class="btn" id="r-leave" type="button">Quitter la salle</button></div>
     <p class="live" style="margin:0" id="r-count"></p>
     <div id="r-roster" class="roster"></div>
@@ -443,7 +464,7 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 
 <div class="pgrid" id="players"></div>
 
-<div class="tvbar" id="tvbar"><span class="live">Salle</span><b id="tv-code">—</b><span class="live" id="tv-count"></span><span class="note" id="tv-msg"></span></div>
+<div class="tvbar" id="tvbar"><span class="tvname" id="tv-name"></span><span class="live">Salle</span><b id="tv-code">—</b><span class="live" id="tv-count"></span><span class="note" id="tv-msg"></span></div>
 <h2 style="font-size:1.4rem;margin:0 0 10px">Grille de calcul</h2>
 <div class="bar">
   <button class="btn pri" id="b-next" type="button">Étape suivante</button>
@@ -464,6 +485,7 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 </footer>
 <div class="mybar" id="mybar" hidden></div>
 
+<script src="score.js"></script>
 <script>
 /* ---------- Données : extensions ---------- */
 const DLC=[
@@ -910,14 +932,14 @@ function renderGrid(){
  let h='<thead><tr><th scope="col">Étape</th>'+P.map(p=>'<th scope="col">'+esc(p.name||'—')+'</th>').join('')+'</tr></thead><tbody>';
  const vs=P.map(vals),rk=done?ranking():null;
  st.forEach((s,k)=>{
-  h+='<tr'+(k===sh-1&&!done?' class="cur"':'')+'><th scope="row"><i class="rc '+(CHIP[s.k]||['x'])[0]+'">'+(CHIP[s.k]||['','·'])[1]+'</i>'+s.l+'</th>';
-  vs.forEach((v,j)=>{if(k<sh){const r=s.f(v),p=r.p;cum[j]+=p;h+='<td class="'+(p<0?'neg':'')+'"><span class="p">'+sg(p).replace('+','')+'</span><span class="d">'+esc(r.d)+'</span><span class="c">cumul '+cum[j]+'</span></td>'}else h+='<td class="hid">·</td>'});
+  h+='<tr'+(k===sh-1&&!done?' class="cur"':'')+'><th scope="row" title="'+s.l+'" data-step="'+s.l+'"><i class="rc '+(CHIP[s.k]||['x'])[0]+'" aria-hidden="true">'+(CHIP[s.k]||['','·'])[1]+'</i><span class="sl">'+s.l+'</span></th>';
+  vs.forEach((v,j)=>{if(k<sh){const r=s.f(v),p=r.p;cum[j]+=p;h+='<td class="'+(p<0?'neg':'')+'"><span class="p">'+sg(p).replace('+','')+'</span></td>'}else h+='<td class="hid">·</td>'});
   h+='</tr>'});
  const best=rk?Math.max(...rk.map(x=>x.t)):null;
  h+='<tr class="tot"><th scope="row"><i class="rc sg">Σ</i>Total</th>'+cum.map((c,j)=>{const w=done&&rk.find(x=>x.i===j).r===1;return'<td class="'+(w?'win':'')+'"><span class="p">'+c+'</span></td>'}).join('')+'</tr>';
  if(done)h+='<tr><th scope="row">Rang</th>'+P.map((p,j)=>'<td>'+rk.find(x=>x.i===j).r+'</td>').join('')+'</tr>';
  h+='</tbody>';$('grid').innerHTML=h;
- $('step-info').textContent=sh===0?'Aucune étape affichée':done?'Calcul terminé':'Étape '+sh+' sur '+st.length+' : '+st[sh-1].l;
+ $('step-info').textContent=(sh===0?'Aucune étape affichée':done?'Calcul terminé':'Étape '+sh+' sur '+st.length+' : '+st[sh-1].l)+((R.on&&!isHost())||V.on?' · le chef de la salle déroule le calcul':'');
  $('b-next').disabled=done;$('b-prev').disabled=sh===0;$('b-all').disabled=done;
  if(R.on&&!isHost())['b-next','b-prev','b-all','b-restart'].forEach(i=>$(i).disabled=true);
  // détail
@@ -954,10 +976,14 @@ const roomPlayers=()=>{const hostMe=R.hostId===R.me;const m=new Map(R.docs.map(d
   return{id:d.id,me,edit,manual:!!d.manual,owner:d.owner||'',name:String(src.name||'').slice(0,24),v:src.v||EMPTY()}})};
 const isHost=()=>!R.on||R.hostId===R.me||(!R.docs.some(d=>d.id===R.hostId)&&roomPlayers()[0]?.id===R.me);
 const rmsg=t=>{$('r-msg').textContent=t||''};
+document.addEventListener('click',e=>{const t=e.target.closest('.grid th[data-step]');if(t&&matchMedia('(max-width:720px)').matches)toast(t.dataset.step)});
+let TOAST=0;function toast(t,kind){const e=$('toast');e.textContent=t;e.className=kind||'';e.hidden=false;clearTimeout(TOAST);TOAST=setTimeout(()=>{e.hidden=true},kind==='err'?6000:4000)}
 function roomUI(){
  if(CUR==='calcul')setUrl('calcul',false);   /* /calcule?room=CODE tant qu'on est dans la salle */
  $('room-off').hidden=R.on;$('room-on').hidden=!R.on;
- $('r-sum').textContent=R.on?'salle '+R.code+' · '+roomPlayers().length+'/7 joueurs':'chacun saisit son score sur son téléphone';if(R.on){$('room').open=true;$('r-tvo').href=tvLink(R.code)}
+ const chief=R.on&&R.hostId===R.me;['r-copy','r-link','r-tv','r-tvo'].forEach(i=>$(i).hidden=!chief);
+ $('r-rtitle').hidden=!(R.on&&R.rname);$('r-rtitle').textContent=R.rname||'';
+ $('r-sum').textContent=R.on?(R.rname?R.rname+' · ':'')+'salle '+R.code+' · '+roomPlayers().length+'/7 joueurs':'chacun saisit son score sur son téléphone';if(R.on){$('room').open=true;$('r-tvo').href=tvLink(R.code)}
  $('r-code').textContent=R.code;$('mybar').hidden=!(R.on&&CUR==='calcul');
  $('lbl-n').hidden=R.on;
  document.querySelectorAll('#cfg-ext input').forEach(i=>i.disabled=R.on&&!isHost());
@@ -994,10 +1020,10 @@ async function startView(code){
  V.unsubs=[
   db.doc(rpath(code)).onSnapshot(s=>{
    if(!s.exists){msg('Salle introuvable ou fermée (durée maximale : 4 heures).');return}
-   msg('');const x=s.data()||{},e=x.exp||{};['leaders','cities','armada','edifice'].forEach(k=>S.exp[k]=!!e[k]);S.shown=Math.max(0,+x.shown||0);renderGrid()},()=>msg('Connexion interrompue, nouvelle tentative…')),
+   msg('');const x=s.data()||{},e=x.exp||{};$('tv-name').textContent=String(x.name||'');['leaders','cities','armada','edifice'].forEach(k=>S.exp[k]=!!e[k]);S.shown=Math.max(0,+x.shown||0);renderGrid()},()=>msg('Connexion interrompue, nouvelle tentative…')),
   db.collection(rpath(code)+'/players').onSnapshot(s=>{
    V.docs=s.docs.map(x=>{const y=x.data()||{};return{id:x.id,name:y.name,v:y.v,t:+y.t||0,manual:!!y.manual,owner:String(y.owner||'')}});
-   const n=Math.min(V.docs.length,7);$('tv-count').textContent=n+' joueur'+(n>1?'s':'')+' · le chef de la salle déroule le calcul';renderGrid()})];
+   const n=Math.min(V.docs.length,7);$('tv-count').textContent=n?n+' joueur'+(n>1?'s':''):'En attente des joueurs : ils apparaîtront ici dès qu’ils rejoignent la salle.';renderGrid()})];
 }
 /* Nom par défaut : « Joueur N », premier numéro libre de 1 à 7 */
 function nextPlayerName(docs){const used=new Set(docs.map(d=>String(d.name||'').trim().toLowerCase()));for(let k=1;k<=7;k++)if(!used.has('joueur '+k))return'Joueur '+k;return'Joueur '+(docs.length+1)}
@@ -1005,27 +1031,27 @@ function showPick(code,free){const el=$('r-pick');el.hidden=false;el.innerHTML='
 async function joinRoom(code,create,opt){
  opt=opt||{};$('r-pick').hidden=true;
  rmsg('Connexion…');
- const db=await getDb();if(!db){rmsg('Les salles ne sont pas disponibles ici (serveur ou base partagée absente). Le calcul local reste utilisable.');return}
+ const db=await getDb();if(!db){rmsg('Les salles ne sont pas disponibles ici (serveur ou base partagée absente). Le calcul local reste utilisable.');return'fail'}
  const typed=$('r-name').value.trim().slice(0,24);let nm=typed;try{localStorage.setItem('sw-name',typed)}catch(e){}
  try{
   const me=meId();
   if(create){let ok=false;for(let k=0;k<5&&!ok;k++){code=genCode();const s=await db.doc(rpath(code)).get();if(!s.exists)ok=true}
-   if(!ok){rmsg('Impossible de créer une salle, réessayez.');return}
-   await db.doc(rpath(code)).set({host:me,exp:{...S.exp},shown:0,created:Date.now()})}
-  else{code=code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(code.length<4){rmsg('Entrez le code de la salle.');return}
-   const s=await db.doc(rpath(code)).get();if(!s.exists){rmsg('Salle introuvable ou fermée. Vérifiez le code.');return}
-   const cr=+(s.data()||{}).created||0;if(cr&&Date.now()>cr+ROOM_MS){rmsg('Cette salle a expiré (durée maximale : 4 heures).');return}}
+   if(!ok){rmsg('Impossible de créer une salle, réessayez.');return'fail'}
+   await db.doc(rpath(code)).set({host:me,name:$('r-rname').value.trim().slice(0,40),exp:{...S.exp},shown:0,created:Date.now()})}
+  else{code=code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(code.length<4){rmsg('Entrez le code de la salle.');return'fail'}
+   const s=await db.doc(rpath(code)).get();if(!s.exists){rmsg('Salle introuvable ou fermée. Vérifiez le code.');return'fail'}
+   const cr=+(s.data()||{}).created||0;if(cr&&Date.now()>cr+ROOM_MS){rmsg('Cette salle a expiré (durée maximale : 4 heures).');return'fail'}}
   const pl=await db.collection(rpath(code)+'/players').get();
   const docs=pl.docs.map(x=>({id:x.id,...(x.data()||{})}));
   const mineDoc=docs.find(d=>d.owner===me)||docs.find(d=>d.id===me);
   if(!nm)nm=nextPlayerName(docs);                                       /* Joueur 1, 2, 3… dans l'ordre d'arrivée */
   if(!mineDoc){
    const free=docs.filter(d=>d.manual&&!d.owner);
-   if(!create&&!opt.fresh&&!opt.slot&&free.length){showPick(code,free);return}
-   if(!opt.slot&&docs.length>=7){rmsg('Salle complète : 7 joueurs maximum.');return}}
+   if(!create&&!opt.fresh&&!opt.slot&&free.length){showPick(code,free);return'pick'}
+   if(!opt.slot&&docs.length>=7){rmsg('Salle complète : 7 joueurs maximum.');return'fail'}}
   let pid=me;
   if(mineDoc){pid=mineDoc.id;R.mine={name:String(mineDoc.name||nm).slice(0,24),v:{...EMPTY(),...(mineDoc.v||{})},t:+mineDoc.t||Date.now(),manual:!!mineDoc.manual,owner:mineDoc.owner||''}}
-  else if(opt.slot){const sd=docs.find(d=>d.id===opt.slot&&d.manual&&!d.owner);if(!sd){rmsg('Ce joueur vient d’être pris. Choisissez-en un autre.');return}
+  else if(opt.slot){const sd=docs.find(d=>d.id===opt.slot&&d.manual&&!d.owner);if(!sd){rmsg('Ce joueur vient d’être pris. Choisissez-en un autre.');return'fail'}
    pid=sd.id;R.mine={name:String(sd.name||nm).slice(0,24),v:{...EMPTY(),...(sd.v||{})},t:+sd.t||Date.now(),manual:true,owner:me}}
   else R.mine={name:nm,v:EMPTY(),t:Date.now(),manual:false,owner:''};
   R.me=me;R.pid=pid;R.code=code;R.docs=[];R.local={};R.hostId='';R.sig='';R.on=true;R.had=false;R.ends=0;
@@ -1037,13 +1063,14 @@ async function joinRoom(code,create,opt){
     if(!s.metadata.fromCache){clearTimeout(R.slow);if(!$('r-msg').textContent.startsWith('Écriture'))rmsg('')}
     if(!s.exists){if(R.had)rmsg('La salle est fermée (durée maximale 4 heures). Votre calcul reste affiché.');return}
     R.had=true;
-    const x=s.data()||{};R.hostId=String(x.host||'');R.ends=(+x.created||0)?(+x.created+ROOM_MS):0;
+    const x=s.data()||{};R.hostId=String(x.host||'');R.rname=String(x.name||'');R.ends=(+x.created||0)?(+x.created+ROOM_MS):0;
     const e=x.exp||{};['leaders','cities','armada','edifice'].forEach(k=>S.exp[k]=!!e[k]);
     S.shown=Math.max(0,+x.shown||0);syncRoom()},err),
    db.collection(rpath(code)+'/players').onSnapshot(s=>{R.docs=s.docs.map(x=>{const y=x.data()||{};return{id:x.id,name:y.name,v:y.v,t:+y.t||0,manual:!!y.manual,owner:String(y.owner||'')}});syncRoom()},err)];
   if(!mineDoc||opt.slot)await writeMine();
   syncRoom(true);
- }catch(e){roErr(e)}
+  return'ok';
+ }catch(e){roErr(e);return'fail'}
 }
 async function addManual(){if(!R.on||R.hostId!==R.me||roomPlayers().length>=7)return;
  const nm=($('r-addname').value.trim()||nextPlayerName(roomPlayers())).slice(0,24),id='m'+Math.random().toString(36).slice(2,10);
@@ -1119,7 +1146,7 @@ function begBlock(id){
 }
 function setBeg(v){BEG=v;try{localStorage.setItem('sw-beg',v?'1':'0')}catch(e){}$('beg').checked=v;renderDlc();buildToc()}
 document.addEventListener('click',e=>{
- const f=e.target.closest('[data-fi]');if(f){$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zfi" src="img/fiches/'+f.dataset.fi+'.webp" alt=""></div>';$('zoom').hidden=false;$('zoom').querySelector('.zx').focus();return}
+ const f=e.target.closest('[data-fi]');if(f){$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zfi" src="img/fiches/'+f.dataset.fi+'.webp" alt=""></div>';zoomShow();$('zoom').querySelector('.zx').focus();return}
  const fx=e.target.closest('[data-fx]');if(fx){e.preventDefault();EXF=fx.dataset.fx;$('q').value='';go('icones');renderIcons();return}
  const l=e.target.closest('[data-lv]');if(l){const a=l.closest('article');LVS={list:LIVRET[a.id.slice(4)]||[],i:0};LVS.i=Math.max(0,LVS.list.indexOf(l.dataset.lv));lvShow();return}});
 document.addEventListener('change',e=>{if(e.target.id==='beg')setBeg(e.target.checked)});
@@ -1129,7 +1156,7 @@ let LVS={list:[],i:0};
 function lvShow(){
  const n=LVS.list.length,i=LVS.i;
  $('zoom').innerHTML='<div class="zc big"><button type="button" class="zx" aria-label="Fermer">×</button><div class="zbar"><button type="button" class="zn" data-lvn="-1" aria-label="Page précédente"'+(i<=0?' disabled':'')+'>‹</button><span>Page '+(i+1)+' / '+n+'</span><button type="button" class="zn" data-lvn="1" aria-label="Page suivante"'+(i>=n-1?' disabled':'')+'>›</button></div><img class="zpage" src="img/livret/'+LVS.list[i]+'.webp" alt="Page '+(i+1)+' du livret"></div>';
- $('zoom').hidden=false;const c=$('zoom').querySelector('.zc');if(c)c.scrollTop=0;
+ zoomShow();const c=$('zoom').querySelector('.zc');if(c)c.scrollTop=0;
 }
 function lvStep(d){if($('zoom').hidden||!LVS.list.length||!$('zoom').querySelector('.zpage'))return;const j=LVS.i+d;if(j<0||j>=LVS.list.length)return;LVS.i=j;lvShow()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lvn]');if(b&&!b.disabled)lvStep(+b.dataset.lvn)});
@@ -1138,14 +1165,20 @@ let tx=null;document.addEventListener('touchstart',e=>{tx=e.target.closest('#zoo
 document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>70)lvStep(dx<0?1:-1)},{passive:true});
 
 /* ---------- Symbole en grand ---------- */
+/* Fenêtre « en grand » : mémorise l'élément qui l'ouvre pour lui rendre le focus à la fermeture */
+let ZPREV=null;
+function zoomShow(){if($('zoom').hidden)ZPREV=document.activeElement;$('zoom').hidden=false}
+document.addEventListener('keydown',e=>{if(e.key!=='Tab'||$('zoom').hidden)return;   /* le focus reste dans la fenêtre */
+ const f=[...$('zoom').querySelectorAll('button,[href],input,[tabindex]:not([tabindex="-1"])')];if(!f.length)return;
+ const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 function zoomOpen(id){
- if(id.startsWith('sw-')){const w=SWATCHES[+id.slice(3)];if(!w||!w[3])return;$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zcard" src="img/'+w[3]+'.png" alt="Carte '+w[0]+'"><h2>Cartes '+w[0].toLowerCase()+'s</h2><p>'+w[2]+'</p><small>Couleurs de cartes · Jeu de base</small></div>';$('zoom').hidden=false;$('zoom').querySelector('.zx').focus();return}
+ if(id.startsWith('sw-')){const w=SWATCHES[+id.slice(3)];if(!w||!w[3])return;$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zcard" src="img/'+w[3]+'.png" alt="Carte '+w[0]+'"><h2>Cartes '+w[0].toLowerCase()+'s</h2><p>'+w[2]+'</p><small>Couleurs de cartes · Jeu de base</small></div>';zoomShow();$('zoom').querySelector('.zx').focus();return}
  const i=ICONS.find(x=>x[0]===id.slice(3));if(!i)return;
  const s=ic(i[2],i[3]);
  $('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><span class="bd'+(s.includes('ico')?' im':'')+'">'+s.split('#4d5368').join('#b4bbd0')+'</span><h2>'+i[1]+'</h2><p>'+i[5]+'</p><small>'+i[4]+' · '+i[6]+'</small></div>';
- $('zoom').hidden=false;$('zoom').querySelector('.zx').focus();
+ zoomShow();$('zoom').querySelector('.zx').focus();
 }
-const zoomClose=()=>{$('zoom').hidden=true};
+const zoomClose=()=>{$('zoom').hidden=true;const p=ZPREV;ZPREV=null;if(p&&document.contains(p))p.focus()};
 document.addEventListener('click',e=>{
  if(!$('zoom').hidden&&(e.target.id==='zoom'||e.target.closest('.zx')))return zoomClose();
  const c=e.target.closest('.icard[id]');if(c&&!e.target.closest('a,details'))zoomOpen(c.id)});
@@ -1155,11 +1188,12 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- Navigation ---------- */
 let CUR='extensions';const TABS=['extensions','icones','calcul'];
+const TITLES=(()=>{try{return JSON.parse(document.getElementById('seo-titles').textContent)}catch(e){return{}}})();
 function showTab(t){
  if(t==='index')t='icones';
  if(!TABS.includes(t))t='extensions';
  document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+t);
- CUR=t;tocOpen(false);$('toc-btn').hidden=t!=='extensions';document.querySelector('.search').hidden=t!=='icones';$('mybar').hidden=!(t==='calcul'&&R.on);
+ CUR=t;if(TITLES[t]&&!TV_MODE)document.title=TITLES[t];tocOpen(false);$('toc-btn').hidden=t!=='extensions';document.querySelector('.search').hidden=t!=='icones';$('mybar').hidden=!(t==='calcul'&&R.on);
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  return t;
 }
@@ -1206,8 +1240,15 @@ async function initRoom(){
  try{$('r-name').value=localStorage.getItem('sw-name')||''}catch(e){}
  let c=null;try{c=localStorage.getItem('sw-room')}catch(e){}
  let q=null;try{const u=new URLSearchParams(FIRST_QUERY);q=u.get('room')||u.get('salle')}catch(e){}
- if(q){q=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(q&&q!==c){$('r-join').value=q;showTab('calcul');if(!LOCALFILE)try{history.replaceState(null,'','/calcule?room='+encodeURIComponent(q))}catch(e){}rmsg('Code '+q+' prérempli : entrez votre nom (facultatif) puis Rejoindre.')}}
- if(c&&!(q&&q!==c))await joinRoom(c,false);
+ if(q)q=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+ if(q){                                                   /* lien de salle : on rejoint directement */
+  showTab('calcul');$('room').open=true;$('r-join').value=q;
+  const r=await joinRoom(q,false);
+  if(r==='ok')toast('Vous avez rejoint '+(R.rname?'« '+R.rname+' »':'la salle '+q)+'.','ok');
+  else if(r==='pick')toast('Choisissez votre joueur dans la salle '+q+'.');
+  else{toast('Échec : impossible de rejoindre la salle '+q+'. '+$('r-msg').textContent,'err');$('r-join').value='';if(!LOCALFILE)try{history.replaceState(null,'','/calcule')}catch(e){}}
+  return}
+ if(c)await joinRoom(c,false);
 }
 $('r-create').onclick=()=>joinRoom('',true);
 $('r-joinb').onclick=()=>joinRoom($('r-join').value,false);
@@ -1226,7 +1267,7 @@ document.addEventListener('click',e=>{
  const im=e.target.closest('.plw img');if(im){im.classList.toggle('z');return}
  const g=e.target.closest('[data-go]');if(g){e.preventDefault();const id=g.dataset.go.replace(/^dlc-/,'');if(SHUT.has(id))setShut(id,false);go('extensions',g.dataset.go);return}
 });
-$('q').addEventListener('input',()=>{if(CUR!=='icones')go('icones');renderIcons()});
+let QT=0;$('q').addEventListener('input',()=>{if(CUR!=='icones')go('icones');clearTimeout(QT);QT=setTimeout(renderIcons,120)});
 $('n-players').addEventListener('change',e=>{S.n=Math.min(7,+e.target.value);S.shown=0;renderCalc();save()});
 Object.keys(S.exp).forEach(k=>$('x-'+k).addEventListener('change',e=>{
  if(R.on){if(isHost())roomPatch({exp:{...S.exp,[k]:e.target.checked}});else e.target.checked=!!S.exp[k];return}

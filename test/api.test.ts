@@ -36,7 +36,6 @@ test('page servie avec CSP, sans police externe, avec le client de salle', async
   assert.ok(r.t.includes('<script src="score.js">'));
   assert.ok(!/fonts\.googleapis/.test(r.t));
   assert.ok(r.t.includes('const LOCAL=' + HAS_PDF + ';'));
-  assert.equal((await req('GET', '/index.html')).t, r.t);
 });
 
 test('sans PUBLIC_URL : ni canonical ni sitemap, robots.txt minimal', async () => {
@@ -280,25 +279,68 @@ test('limite de salles', async () => {
   assert.ok(busy && created <= 300);
 });
 
-test('limite de débit : 429 au-delà de 600 requêtes par minute', async () => {
+test('limite de débit : 429 au-delà de 600 requêtes d\'API par minute', async () => {
   saturate(ctx.app);
-  const r = await req('GET', '/');
+  const r = await req('GET', '/api/r/NOPE9');
   assert.equal(r.s, 429);
   assert.equal(r.j.error, 'slow_down');
   ctx.app.limiter.hits.clear();
-  assert.equal((await req('GET', '/')).s, 200);
+  assert.equal((await req('GET', '/api/r/NOPE9')).s, 404);
 });
 
-test('la page est servie sur /effect, /calcule, /calculateur et /salle', async () => {
-  const home = (await req('GET', '/')).t;
-  for (const u of ['/effect', '/calcule', '/calculateur', '/calcule?room=ABCDE', '/salle?room=ABCDE']) {
+test('les fichiers statiques ne comptent pas dans la limite (une table partage souvent la même adresse)', async () => {
+  saturate(ctx.app);
+  for (const u of ['/', '/effect', '/img/b-wood.png', '/score.js']) assert.equal((await req('GET', u)).s, 200, u);
+  ctx.app.limiter.hits.clear();
+});
+
+test('chaque vue a sa page : bon titre, bonne description, bonne vue visible', async () => {
+  const want: Record<string, [string, string]> = {
+    '/': ['Règles de 7 Wonders', 'v-extensions'],
+    '/effect': ['Symboles de 7 Wonders', 'v-icones'],
+    '/calcule?room=ABCDE': ['Calcul des scores', 'v-calcul'],
+    '/salle?room=ABCDE': ['Affichage de la salle', 'v-calcul'],
+  };
+  const titles = new Set<string>(), descs = new Set<string>();
+  for (const [u, [title, view]] of Object.entries(want)) {
     const r = await req('GET', u);
     assert.equal(r.s, 200, u);
-    assert.equal(r.h.get('content-type'), 'text/html; charset=utf-8', u);
-    assert.equal(r.t, home, u + ' : même page, sans URL publique');
+    const t = /<title>([^<]+)<\/title>/.exec(r.t)![1]!, d = /<meta name="description" content="([^"]+)">/.exec(r.t)![1]!;
+    assert.ok(t.startsWith(title), u + ' : ' + t);
+    assert.ok(t.length <= 60, u + ' : titre de 60 caractères au plus');
+    assert.ok(d.length >= 70 && d.length <= 160, u + ' : description de 70 à 160 caractères');
+    titles.add(t); descs.add(d);
+    const shown = [...r.t.matchAll(/<section id="(v-[a-z]+)" data-view>/g)].map(m => m[1]);
+    assert.deepEqual(shown, [view], u + ' : une seule vue visible sans JS');
   }
+  assert.equal(titles.size, 4, 'titres tous différents');
+  assert.equal(descs.size, 4, 'descriptions toutes différentes');
   assert.equal((await req('GET', '/calcule/')).s, 404, 'pas de variante avec / final (chemins relatifs cassés)');
   assert.equal((await req('GET', '/effects')).s, 404);
+});
+
+test('/salle n\'est jamais indexé, les autres vues si', async () => {
+  const tv = await req('GET', '/salle?room=ABCDE');
+  assert.equal(tv.h.get('x-robots-tag'), 'noindex, nofollow');
+  assert.match(tv.t, /<meta name="robots" content="noindex,nofollow">/);
+  const calc = await req('GET', '/calcule');
+  assert.equal(calc.h.get('x-robots-tag'), null);
+  assert.match(calc.t, /<meta name="robots" content="index,follow">/);
+});
+
+test('anciennes adresses : redirection 301 en gardant la requête', async () => {
+  const r = await fetch(ctx.base + '/calculateur?room=ABCDE', { redirect: 'manual' });
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), '/calcule?room=ABCDE');
+  const i = await fetch(ctx.base + '/index.html', { redirect: 'manual' });
+  assert.equal(i.status, 301);
+  assert.equal(i.headers.get('location'), '/');
+});
+
+test('titres des vues fournis à la page (onglets)', async () => {
+  const r = await req('GET', '/');
+  const t = JSON.parse(/<script type="application\/json" id="seo-titles">([^<]+)<\/script>/.exec(r.t)![1]!);
+  assert.deepEqual(Object.keys(t).sort(), ['calcul', 'extensions', 'icones']);
 });
 
 test('liens de la page : onglets en vraies adresses, lien de salle en ?room=', async () => {

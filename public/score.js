@@ -26,21 +26,21 @@ const FIELDS=[
 ['adj','Ajustement libre','Autre point ou retrait','base']];
 const GROUPS={base:'Jeu de base',sci:'Science',leaders:'Leaders',cities:'Cities',armada:'Armada',edifice:'Edifice'};
 const STEPS=[
-{k:'wonder',l:'Merveille',g:'base',f:v=>({p:v.wonder,d:'Étapes construites : '+v.wonder})},
+{k:'wonder',l:'Merveille',g:'base',f:v=>({p:v.wonder,d:'Points des étapes de Merveille : '+v.wonder})},
 {k:'coins',l:'Pièces',g:'base',f:v=>{const c=Math.max(v.coins,0),p=Math.floor(c/3);return{p,d:c+' pièces ÷ 3 = '+p+' (reste '+(c-3*p)+')'}}},
 {k:'mil',l:'Militaire',g:'base',f:v=>({p:v.mil,d:'Jetons de conflit : '+sg(v.mil)})},
-{k:'civil',l:'Civil (bleu)',g:'base',f:v=>({p:v.civil,d:'Cartes bleues : '+v.civil})},
-{k:'commerce',l:'Commerce (jaune)',g:'base',f:v=>({p:v.commerce,d:'Cartes jaunes : '+v.commerce})},
+{k:'civil',l:'Civil (bleu)',g:'base',f:v=>({p:v.civil,d:'Points des cartes bleues : '+v.civil})},
+{k:'commerce',l:'Commerce (jaune)',g:'base',f:v=>({p:v.commerce,d:'Points des cartes jaunes : '+v.commerce})},
 {k:'sci',l:'Science',g:'base',f:v=>{const r=science(Math.max(v.compass,0),Math.max(v.tablet,0),Math.max(v.gear,0),Math.max(v.wild,0),Math.max(v.sciplus,0));
  const d='Compas '+r.cc+'² = '+SQ(r.cc)+' · Tablette '+r.tt+'² = '+SQ(r.tt)+' · Engrenage '+r.gg+'² = '+SQ(r.gg)+' · '+r.sets+' trio'+(r.sets>1?'s':'')+' × 7 = '+7*r.sets+(v.wild?' (jokers placés au mieux)':'')+(v.sciplus?' (+'+v.sciplus+' sur le symbole le plus fréquent)':'');
  return{p:r.pts,d,x:sciHtml(v)}}},
-{k:'guild',l:'Guildes (violet)',g:'base',f:v=>({p:v.guild,d:'Guildes : '+v.guild})},
-{k:'cities',l:'Cartes noires',g:'cities',f:v=>({p:v.cities,d:'Cartes de cité : '+v.cities})},
+{k:'guild',l:'Guildes (violet)',g:'base',f:v=>({p:v.guild,d:'Points des guildes : '+v.guild})},
+{k:'cities',l:'Cartes noires',g:'cities',f:v=>({p:v.cities,d:'Points des cartes noires : '+v.cities})},
 {k:'debt',l:'Dettes',g:'cities',f:v=>({p:-Math.abs(v.debt),d:'Jetons Dette : -'+Math.abs(v.debt)})},
 {k:'leaders',l:'Chefs',g:'leaders',f:v=>({p:v.leaders,d:'Points des chefs : '+v.leaders})},
-{k:'fleet',l:'Flotte bleue',g:'armada',f:v=>({p:v.fleet,d:'Piste bleue du Chantier Naval : '+v.fleet})},
+{k:'fleet',l:'Flotte bleue',g:'armada',f:v=>({p:v.fleet,d:'Points de la piste bleue : '+v.fleet})},
 {k:'naval',l:'Conflits navals',g:'armada',f:v=>({p:v.naval,d:'Jetons navals : '+sg(v.naval)})},
-{k:'island',l:'Cartes Île',g:'armada',f:v=>({p:v.island,d:'Cartes Île : '+v.island})},
+{k:'island',l:'Cartes Île',g:'armada',f:v=>({p:v.island,d:'Points des cartes Île : '+v.island})},
 {k:'edifice',l:'Édifice',g:'edifice',f:v=>({p:v.edifice,d:'Récompenses, pénalités, pions et dettes : '+sg(v.edifice)})},
 {k:'adj',l:'Ajustement libre',g:'base',opt:true,f:v=>({p:v.adj,d:'Ajustement : '+sg(v.adj)})}
 ];
