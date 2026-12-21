@@ -1,11 +1,13 @@
-'use strict';
-/* Calcul des scores (public/score.js) : fonctions pures. */
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const S = require('../public/score.js');
+/* Calcul des scores (public/score.js, script classique du navigateur) : fonctions pures. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const S: any = createRequire(import.meta.url)('../public/score.js');
+type Rank = { i: number; t: number; c: number; r?: number };
 
 const blank = () => S.toVals({});
-const step = k => S.STEPS.find(s => s.k === k);
+const step = (k: string): any => S.STEPS.find((s: any) => s.k === k);
 
 test('N : conversion tolérante en entier', () => {
   assert.equal(S.N('5'), 5); assert.equal(S.N('-3'), -3); assert.equal(S.N('4.9'), 4);
@@ -79,23 +81,23 @@ test('sciHtml : détail lisible, avec ou sans joker', () => {
 test('toVals : chaînes saisies converties, champs manquants à 0', () => {
   const v = S.toVals({ mil: '5', coins: '', adj: '-3', wonder: 'x' });
   assert.equal(v.mil, 5); assert.equal(v.coins, 0); assert.equal(v.adj, -3); assert.equal(v.wonder, 0);
-  assert.deepEqual(Object.keys(v), S.FIELDS.map(f => f[0]));
+  assert.deepEqual(Object.keys(v), S.FIELDS.map((f: string[]) => f[0]));
   assert.deepEqual(S.toVals(null), blank());
 });
 
 test('étapes actives selon les extensions', () => {
-  const base = S.stepsFor({}).map(s => s.k);
+  const base = S.stepsFor({}).map((s: any) => s.k);
   assert.deepEqual(base, ['wonder', 'coins', 'mil', 'civil', 'commerce', 'sci', 'guild', 'adj']);
   assert.equal(S.stepsFor(undefined).length, 8);
   assert.equal(S.stepsFor({ leaders: true, cities: true, armada: true, edifice: true }).length, S.STEPS.length);
-  assert.deepEqual(S.stepsFor({ cities: true }).map(s => s.k).filter(k => !base.includes(k)), ['cities', 'debt']);
+  assert.deepEqual(S.stepsFor({ cities: true }).map((s: any) => s.k).filter((k: string) => !base.includes(k)), ['cities', 'debt']);
   for (const s of S.STEPS) assert.ok(S.GROUPS[s.g], s.k);
 });
 
 test('chaque étape renvoie des points et un détail', () => {
   const v = { ...blank(), wonder: 5, coins: 10, mil: -2, civil: 10, commerce: 4, compass: 2, tablet: 2, gear: 2, wild: 1, sciplus: 1,
     guild: 7, cities: 4, debt: 3, leaders: 6, fleet: 5, naval: -1, island: 3, edifice: 2, adj: -2 };
-  const want = { wonder: 5, coins: 3, mil: -2, civil: 10, commerce: 4, guild: 7, cities: 4, debt: -3, leaders: 6, fleet: 5, naval: -1, island: 3, edifice: 2, adj: -2 };
+  const want: Record<string, number> = { wonder: 5, coins: 3, mil: -2, civil: 10, commerce: 4, guild: 7, cities: 4, debt: -3, leaders: 6, fleet: 5, naval: -1, island: 3, edifice: 2, adj: -2 };
   for (const s of S.STEPS) {
     const r = s.f(v);
     assert.equal(typeof r.d, 'string', s.k);
@@ -124,9 +126,9 @@ test('total : jeu de base, extensions, étapes partielles', () => {
 
 test('classement : points puis pièces, égalité parfaite = même rang', () => {
   const r = S.rank([{ i: 0, t: 50, c: 3 }, { i: 1, t: 62, c: 0 }, { i: 2, t: 50, c: 7 }, { i: 3, t: 50, c: 3 }, { i: 4, t: 12, c: 0 }]);
-  assert.deepEqual(r.map(x => [x.i, x.r]), [[1, 1], [2, 2], [0, 3], [3, 3], [4, 5]]);
+  assert.deepEqual(r.map((x: Rank) => [x.i, x.r]), [[1, 1], [2, 2], [0, 3], [3, 3], [4, 5]]);
   assert.deepEqual(S.rank([]), []);
-  const input = [{ i: 0, t: 1, c: 0 }, { i: 1, t: 2, c: 0 }];
+  const input: Rank[] = [{ i: 0, t: 1, c: 0 }, { i: 1, t: 2, c: 0 }];
   S.rank(input);
-  assert.equal(input[0].i, 0, 'la liste d\'origine n\'est pas réordonnée');
+  assert.equal(input[0]!.i, 0, 'la liste d\'origine n\'est pas réordonnée');
 });

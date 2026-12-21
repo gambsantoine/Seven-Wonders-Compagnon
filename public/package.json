@@ -1,0 +1,4 @@
+{
+  "//": "Scripts classiques du navigateur (pas des modules ES) ; chargés aussi par les tests via require.",
+  "type": "commonjs"
+}

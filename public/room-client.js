@@ -1,6 +1,6 @@
 'use strict';
 /* Petit adaptateur : donne à la page la même interface « base partagée » que l'artefact Claude,
-   mais en parlant au serveur de salles (fichier server.js). Aucune dépendance. */
+   mais en parlant au serveur de salles (server.ts et src/). Aucune dépendance. */
 (function () {
   if (window.claude && window.claude.use) return;           // dans l'artefact Claude, la base native est utilisée
   const ALPHA = 'abcdefghijklmnopqrstuvwxyz0123456789';

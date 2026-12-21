@@ -1,27 +1,32 @@
-'use strict';
-/* API des salles et fichiers statiques (server.js). Les tests d'un même fichier s'enchaînent dans l'ordre. */
-const { test, before, after } = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { ROOT, K1, K2, K3, start } = require('./helpers');
-const { server, FIELDS, rooms, hits, sweep, ROOM_TTL, SITE } = require('../server.js');
-const score = require('../public/score.js');
+/* API des salles et fichiers statiques, testés par HTTP. Les tests d'un même fichier s'enchaînent dans l'ordre. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { FIELDS } from '../src/fields.ts';
+import { LIMITS } from '../src/config.ts';
+import type { Room } from '../src/room-store.ts';
+import { K1, K2, K3, ROOT, saturate, useApp } from './helpers.ts';
+import type { Req } from './helpers.ts';
 
-let req;
-before(async () => { ({ req } = await start(server)); });
-after(() => server.close());
+const score = createRequire(import.meta.url)('../public/score.js');
+const ctx = useApp();
+const req: Req = (...a) => ctx.req(...a);
+const rooms = () => ctx.app.store.rooms;
+const room = (code: string): Room => rooms().get(code)!;
+const ROOM_TTL = LIMITS.roomTtlMs;
 
 const HAS_PDF = fs.existsSync(path.join(ROOT, 'public', 'pdf'));
 
 test('les champs du serveur sont ceux du calcul (score.js)', () => {
-  assert.deepEqual(score.FIELDS.map(f => f[0]), FIELDS);
+  assert.deepEqual(score.FIELDS.map((f: string[]) => f[0]), [...FIELDS]);
 });
 
 test('page servie avec CSP, sans police externe, avec le client de salle', async () => {
   const r = await req('GET', '/');
   assert.equal(r.s, 200);
-  const csp = r.h.get('content-security-policy');
+  const csp = r.h.get('content-security-policy') ?? '';
   assert.match(csp, /default-src 'none'/);
   assert.match(csp, /script-src 'self' 'sha256-/);
   assert.match(csp, /manifest-src 'self'/);
@@ -35,7 +40,6 @@ test('page servie avec CSP, sans police externe, avec le client de salle', async
 });
 
 test('sans PUBLIC_URL : ni canonical ni sitemap, robots.txt minimal', async () => {
-  assert.equal(SITE, '');
   const r = await req('GET', '/');
   assert.ok(!r.t.includes('rel="canonical"'));
   assert.ok(r.t.includes('content="og-image.png"'));
@@ -69,7 +73,7 @@ test('HEAD renvoie les en-têtes sans corps', async () => {
 });
 
 test('fichiers hors liste et traversées de chemin refusés', async () => {
-  for (const u of ['/server.js', '/package.json', '/test/api.test.js', '/icons/../server.js', '/%2e%2e/server.js', '/icons/', '/icons/x.png', '/public/index.html', '/..%2fserver.js', '/.env', '/Dockerfile'])
+  for (const u of ['/server.ts', '/src/app.ts', '/package.json', '/public/package.json', '/test/api.test.ts', '/icons/../server.js', '/%2e%2e/server.js', '/icons/', '/icons/x.png', '/public/index.html', '/..%2fserver.js', '/.env', '/Dockerfile'])
     assert.equal((await req('GET', u)).s, 404, u);
   assert.equal((await req('GET', '/icons/b-wood.png')).s, 200);
   assert.equal((await req('GET', '/icons/fiches/f-sev-002.webp')).s, 200);
@@ -149,18 +153,18 @@ test('le chef ajoute des joueurs à la main, pas les autres', async () => {
   assert.equal((await req('PUT', '/api/r/ABCDE/p/mslot0001', { me: 'host0001', key: K1, body: { name: 'Marie', manual: true, v: { mil: '3' } } })).s, 200);
   assert.equal((await req('PUT', '/api/r/ABCDE/p/mslot0002', { me: 'host0001', key: K1, body: { name: 'Paul', manual: true, v: {} } })).s, 200);
   const pl = (await req('GET', '/api/r/ABCDE')).j.players;
-  assert.equal(pl.find(p => p.id === 'mslot0001').manual, true);
-  assert.equal(pl.find(p => p.id === 'mslot0001').owner, '');
+  assert.equal(pl.find((p: any) => p.id === 'mslot0001').manual, true);
+  assert.equal(pl.find((p: any) => p.id === 'mslot0001').owner, '');
 });
 
 test('le chef modifie un joueur ajouté à la main', async () => {
   assert.equal((await req('PUT', '/api/r/ABCDE/p/mslot0001', { me: 'host0001', key: K1, body: { name: 'Marie', v: { mil: '8' } } })).s, 200);
-  assert.equal((await req('GET', '/api/r/ABCDE')).j.players.find(p => p.id === 'mslot0001').v.mil, '8');
+  assert.equal((await req('GET', '/api/r/ABCDE')).j.players.find((p: any) => p.id === 'mslot0001').v.mil, '8');
 });
 
 test('un joueur choisit un nom libre, puis il est le seul (avec le chef) à pouvoir l\'écrire', async () => {
   assert.equal((await req('PUT', '/api/r/ABCDE/p/mslot0001', { me: 'other001', key: K2, body: { name: 'Marie', v: {}, owner: 'other001', manual: true } })).s, 200);
-  const p = (await req('GET', '/api/r/ABCDE')).j.players.find(x => x.id === 'mslot0001');
+  const p = (await req('GET', '/api/r/ABCDE')).j.players.find((x: any) => x.id === 'mslot0001');
   assert.equal(p.owner, 'other001');
   assert.equal((await req('PUT', '/api/r/ABCDE/p/mslot0001', { me: 'third001', key: K3, body: { name: 'Vol', v: {}, owner: 'third001', manual: true } })).s, 403);   // déjà pris
   assert.equal((await req('PUT', '/api/r/ABCDE/p/mslot0001', { me: 'other001', key: K2, body: { name: 'Marie', v: { civil: '4' } } })).s, 200);
@@ -198,13 +202,13 @@ test('interrogation légère : même version = réponse courte, chaque écriture
 
 test('le chef retire un joueur ; retirer un absent est sans effet', async () => {
   assert.equal((await req('DELETE', '/api/r/ABCDE/p/fill0000', { me: 'host0001', key: K1 })).s, 200);
-  assert.equal((await req('GET', '/api/r/ABCDE')).j.players.some(p => p.id === 'fill0000'), false);
+  assert.equal((await req('GET', '/api/r/ABCDE')).j.players.some((p: any) => p.id === 'fill0000'), false);
   assert.equal((await req('DELETE', '/api/r/ABCDE/p/fill0000', { me: 'host0001', key: K1 })).s, 200);
 });
 
 test('un joueur peut se retirer lui-même', async () => {
   assert.equal((await req('DELETE', '/api/r/ABCDE/p/fill0001', { me: 'fill0001', key: K3 })).s, 200);
-  assert.equal((await req('GET', '/api/r/ABCDE')).j.players.some(p => p.id === 'fill0001'), false);
+  assert.equal((await req('GET', '/api/r/ABCDE')).j.players.some((p: any) => p.id === 'fill0001'), false);
 });
 
 test('le chef quitte : un membre reprend la main, un inconnu non', async () => {
@@ -235,40 +239,41 @@ test('corps trop gros, JSON invalide, mauvaises méthodes et routes', async () =
 
 test('une salle disparaît après 4 heures', async () => {
   assert.equal(ROOM_TTL, 4 * 3600e3);
-  rooms.get('ABCDE').created = Date.now() - ROOM_TTL + 60e3;            // encore 1 minute
+  room('ABCDE').created = Date.now() - ROOM_TTL + 60e3;            // encore 1 minute
   assert.equal((await req('GET', '/api/r/ABCDE')).s, 200);
-  rooms.get('ABCDE').created = Date.now() - ROOM_TTL - 1000;
+  room('ABCDE').created = Date.now() - ROOM_TTL - 1000;
   assert.equal((await req('GET', '/api/r/ABCDE')).s, 404);
-  assert.equal(rooms.has('ABCDE'), false);
+  assert.equal(rooms().has('ABCDE'), false);
   assert.equal((await req('POST', '/api/r/ABCDE', { me: 'new00001', key: K2, body: {} })).s, 201);   // le code redevient libre
 });
 
 test('une salle expirée refuse aussi les écritures', async () => {
-  rooms.get('ABCDE').created = Date.now() - ROOM_TTL - 1000;
+  room('ABCDE').created = Date.now() - ROOM_TTL - 1000;
   assert.equal((await req('PUT', '/api/r/ABCDE/p/new00001', { me: 'new00001', key: K2, body: { name: 'x', v: {} } })).s, 404);
   assert.equal((await req('PATCH', '/api/r/ABCDE', { me: 'new00001', key: K2, body: { shown: 1 } })).s, 404);
 });
 
 test('ménage périodique : salles expirées et compteurs échus supprimés', () => {
   const now = Date.now();
-  rooms.set('OLD01', { created: now - ROOM_TTL - 1, players: new Map() });
-  rooms.set('NEW01', { created: now, players: new Map() });
+  const hits = ctx.app.limiter.hits;
+  rooms().set('OLD01', { created: now - ROOM_TTL - 1, players: new Map() } as Room);
+  rooms().set('NEW01', { created: now, players: new Map() } as Room);
   hits.set('1.2.3.4', { n: 5, reset: now - 1 });
   hits.set('5.6.7.8', { n: 5, reset: now + 60e3 });
-  sweep(now);
-  assert.equal(rooms.has('OLD01'), false);
-  assert.equal(rooms.has('NEW01'), true);
+  ctx.app.sweep(now);
+  assert.equal(rooms().has('OLD01'), false);
+  assert.equal(rooms().has('NEW01'), true);
   assert.equal(hits.has('1.2.3.4'), false);
   assert.equal(hits.has('5.6.7.8'), true);
-  rooms.delete('NEW01'); hits.delete('5.6.7.8');
-  sweep();                                                              // sans argument : maintenant
+  rooms().delete('NEW01'); hits.delete('5.6.7.8');
+  ctx.app.sweep();                                                      // sans argument : maintenant
 });
 
 test('limite de salles', async () => {
   const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   let created = 0, busy = false;
   for (let i = 0; i < 400 && !busy; i++) {
-    const code = alpha[i % 24] + alpha[(i / 24 | 0) % 24] + 'XYZ' + (i % 10);
+    const code = alpha.charAt(i % 24) + alpha.charAt((i / 24 | 0) % 24) + 'XYZ' + (i % 10);
     const r = await req('POST', '/api/r/' + code, { me: 'many0001', key: K1, body: {} });
     if (r.s === 503) busy = true; else if (r.s === 201) created++;
   }
@@ -276,10 +281,10 @@ test('limite de salles', async () => {
 });
 
 test('limite de débit : 429 au-delà de 600 requêtes par minute', async () => {
-  for (const ip of ['127.0.0.1', '::ffff:127.0.0.1', '::1']) hits.set(ip, { n: 600, reset: Date.now() + 60e3 });
+  saturate(ctx.app);
   const r = await req('GET', '/');
   assert.equal(r.s, 429);
   assert.equal(r.j.error, 'slow_down');
-  hits.clear();
+  ctx.app.limiter.hits.clear();
   assert.equal((await req('GET', '/')).s, 200);
 });
