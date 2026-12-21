@@ -84,10 +84,10 @@ public/index.html      toute l'application (règles, symboles, calcul)
 public/room-client.js  lien entre la page et le serveur
 public/score.js        calcul des scores (fonctions pures, testées)
 public/theme.js        thème clair / sombre
-public/icons/          icônes
+public/img/            icônes et images (pas « icons/ » : adresse réservée par Apache sous Plesk)
 ```
 
-Dossiers facultatifs, absents de ce dépôt : `public/pdf/` (PDF officiels) et `public/icons/livret/` (pages du livret). Si `public/pdf/` existe, la page les propose en local ; sinon elle renvoie vers les pages officielles de l'éditeur.
+Dossiers facultatifs, absents de ce dépôt : `public/pdf/` (PDF officiels) et `public/img/livret/` (pages du livret). Si `public/pdf/` existe, la page les propose en local ; sinon elle renvoie vers les pages officielles de l'éditeur.
 
 ## Droits
 
