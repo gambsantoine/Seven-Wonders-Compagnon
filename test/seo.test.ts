@@ -42,16 +42,15 @@ test('robots.txt annonce le sitemap, sitemap.xml liste la page', async () => {
   assert.match(sm.t, /<loc>https:\/\/7w\.exemple\.fr\/<\/loc>/);
   assert.match(sm.t, /<loc>https:\/\/7w\.exemple\.fr\/effect<\/loc>/);
   assert.match(sm.t, /<loc>https:\/\/7w\.exemple\.fr\/calcule<\/loc>/);
-  assert.ok(!sm.t.includes('calculateur'), 'alias non indexé');
+  assert.ok(!sm.t.includes('calculateur') && !sm.t.includes('/salle'), 'alias et affichage non indexés');
 });
 
-test('chaque vue a sa propre URL canonique ; /calculateur pointe vers /calcule', async () => {
+test('chaque vue indexée a sa propre URL canonique', async () => {
   const canon = async (u: string) => /<link rel="canonical" href="([^"]+)">/.exec((await ctx.req('GET', u)).t)?.[1];
   assert.equal(await canon('/'), 'https://7w.exemple.fr/');
   assert.equal(await canon('/effect'), 'https://7w.exemple.fr/effect');
   assert.equal(await canon('/calcule'), 'https://7w.exemple.fr/calcule');
-  assert.equal(await canon('/calculateur'), 'https://7w.exemple.fr/calcule');
-  assert.equal(await canon('/index.html'), 'https://7w.exemple.fr/');
+  assert.equal(await canon('/salle?room=ABCDE'), undefined, 'page non indexée : pas de canonique');
 });
 
 test('derrière un proxy, la limite de débit suit X-Forwarded-For', async () => {

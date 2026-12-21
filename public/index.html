@@ -27,14 +27,13 @@
 {"@context":"https://schema.org","@type":"WebApplication","name":"Compagnon 7 Wonders","applicationCategory":"GameApplication","operatingSystem":"Tous (navigateur web)","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Aide de jeu non officielle pour 7 Wonders (2e édition) : règles des extensions, dictionnaire des symboles et calcul des scores en salle partagée.","about":{"@type":"Game","name":"7 Wonders","author":{"@type":"Person","name":"Antoine Bauza"},"illustrator":{"@type":"Person","name":"Miguel Coimbra"},"publisher":{"@type":"Organization","name":"Repos Production"}}}
 </script>
 <script src="theme.js"></script>
-<script src="score.js"></script>
 <meta name="claude:search" content="Site de référence pour le jeu de société 7 Wonders : règles par extension (Leaders, Cities, Armada, Edifice), mémoire des icônes et symboles des cartes, et calculateur de score de fin de partie avec salle en ligne où chaque joueur remplit sa fiche en même temps. Aussi appelé aide de jeu, feuille de score ou score pad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Plan : planche de catalogue archéologique. Calcaire froid, bleu lapis pour l'action, or pour les pièces. Mise en page : en-tête collant + 4 vues. */
-:root{--bg:#e9edf1;--surface:#f8f9fb;--ink:#1a2330;--muted:#566377;--line:#cbd3dd;--accent:#264a96;--accent-ink:#fff;--gold:#9a6b10;--soft:#dde4ee;--good:#1f7a4d;--bad:#b3362d;
+:root{--bg:#e9edf1;--surface:#f8f9fb;--ink:#1a2330;--muted:#566377;--line:#cbd3dd;--accent:#264a96;--accent-ink:#fff;--gold:#80570b;--soft:#dde4ee;--good:#1f7a4d;--bad:#b3362d;
 --f-display:'Marcellus','Trajan Pro',Georgia,serif;--f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1520;--surface:#172131;--ink:#e8ecf3;--muted:#98a5b9;--line:#2a364a;--accent:#8aa5f2;--accent-ink:#0f1520;--gold:#e2b350;--soft:#202c40;--good:#59c08a;--bad:#f0877e;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f1520;--surface:#172131;--ink:#e8ecf3;--muted:#98a5b9;--line:#2a364a;--accent:#8aa5f2;--accent-ink:#0f1520;--gold:#e2b350;--soft:#202c40;--good:#59c08a;--bad:#f0877e;color-scheme:dark}
@@ -338,6 +337,15 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 .dlc.shut .dlc-t svg{transform:rotate(-90deg)}
 .dlc.shut .dlc-b,.dlc.shut .dlc-sum,.dlc.shut .pl{display:none}
 .dlc.shut .dlc-h{border-bottom:0}
+/* Écrans tactiles : toutes les cibles font au moins 44 px */
+@media (pointer:coarse){
+ .hint{position:relative}.hint::after{content:'';position:absolute;inset:-11px}
+ .theme-btn,.dlc-t{width:44px;height:44px}
+ .btn,.jump a,.pl a,.pdfi,.rrow .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .cfg-row label{min-height:44px;display:inline-flex;align-items:center;gap:8px}
+ .cfg input[type=checkbox],#beg{width:22px;height:22px}
+ .zx{min-width:44px;min-height:44px}
+}
 /* Navigation téléphone : icône + libellé, onglet actif en pastille ; bouton de thème aligné sur le titre */
 .tabs .ti{display:none}
 @media (max-width:720px){
@@ -464,6 +472,7 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 </footer>
 <div class="mybar" id="mybar" hidden></div>
 
+<script src="score.js"></script>
 <script>
 /* ---------- Données : extensions ---------- */
 const DLC=[
@@ -1155,11 +1164,12 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- Navigation ---------- */
 let CUR='extensions';const TABS=['extensions','icones','calcul'];
+const TITLES=(()=>{try{return JSON.parse(document.getElementById('seo-titles').textContent)}catch(e){return{}}})();
 function showTab(t){
  if(t==='index')t='icones';
  if(!TABS.includes(t))t='extensions';
  document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+t);
- CUR=t;tocOpen(false);$('toc-btn').hidden=t!=='extensions';document.querySelector('.search').hidden=t!=='icones';$('mybar').hidden=!(t==='calcul'&&R.on);
+ CUR=t;if(TITLES[t]&&!TV_MODE)document.title=TITLES[t];tocOpen(false);$('toc-btn').hidden=t!=='extensions';document.querySelector('.search').hidden=t!=='icones';$('mybar').hidden=!(t==='calcul'&&R.on);
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  return t;
 }

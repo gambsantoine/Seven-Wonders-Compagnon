@@ -4,10 +4,10 @@ import type { Server } from 'node:http';
 import { handleApi } from './api.ts';
 import type { Config } from './config.ts';
 import { LIMITS } from './config.ts';
-import { securityHeaders, send, sendJson } from './http.ts';
+import { redirect, securityHeaders, send, sendJson } from './http.ts';
 import { RateLimiter } from './rate-limiter.ts';
 import { RoomStore } from './room-store.ts';
-import { loadStaticSite } from './static-files.ts';
+import { loadStaticSite, REDIRECTS } from './static-files.ts';
 
 export interface App {
   server: Server;
@@ -34,9 +34,11 @@ export function createApp(config: Config): App {
       const url = new URL(req.url ?? '/', 'http://x');
       if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url, { store, headers, maxBodyBytes: LIMITS.maxBodyBytes });
       if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { error: 'method' }, headers);
+      const to = REDIRECTS[url.pathname];
+      if (to) return redirect(res, to + url.search, headers);
       const f = files.get(url.pathname);
       if (!f) return send(res, 404, 'Introuvable', 'text/plain; charset=utf-8', headers);
-      return send(res, 200, req.method === 'HEAD' ? '' : f.buf, f.type, headers, { cache: f.cache, withoutCsp: f.type === 'application/pdf' });
+      return send(res, 200, req.method === 'HEAD' ? '' : f.buf, f.type, headers, { cache: f.cache, withoutCsp: f.type === 'application/pdf', ...(f.headers ? { extra: f.headers } : {}) });
     } catch {
       if (!res.headersSent) sendJson(res, 500, { error: 'server' }, headers);
       else res.destroy();
