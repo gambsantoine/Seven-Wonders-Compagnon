@@ -108,9 +108,9 @@ main{max-width:1040px;margin:0 auto;padding:20px 16px 64px}
     <div class="brand"><h1>Compagnon 7 Wonders</h1><span>Règles, symboles des cartes, score en salle</span></div>
     <div class="search" hidden><input id="q" type="search" placeholder="Chercher un symbole : compas, dette, Taxe…" autocomplete="off" aria-label="Chercher une icône"></div>
     <nav class="tabs" aria-label="Sections">
-      <a href="#extensions" data-tab="extensions">Règles</a>
-      <a href="#icones" data-tab="icones">Symboles</a>
-      <a href="#calcul" data-tab="calcul">Calcul</a>
+      <a href="/" data-tab="extensions">Règles</a>
+      <a href="/effect" data-tab="icones">Symboles</a>
+      <a href="/calcule" data-tab="calcul">Calcul</a>
     </nav>
     <button type="button" class="theme-btn" id="theme-btn" aria-label="Changer de thème" hidden><svg class="ic-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   </div>
@@ -330,6 +330,27 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 .podium{margin:16px 0 0;padding:14px 16px;background:var(--soft);border-radius:12px;border-left:6px solid var(--gold)}
 .podium h3{font-size:1.2rem;margin-bottom:6px}
 .podium ol{margin:0;padding-left:1.4rem}
+/* Salle en ligne : champs espacés, jamais collés */
+#room-off{display:grid;gap:14px}
+#room-off>h3,#room-off>p{margin:0}
+.room .fld{max-width:320px;gap:6px;font-size:.85rem}
+.room .fld input{height:44px}
+.rchoice{gap:14px}
+.rbox{gap:10px;padding:14px 16px}
+.rjoin{flex-wrap:wrap}
+.rjoin input{flex:1 1 140px;height:44px}
+.rjoin .btn{flex:0 0 auto;height:44px}
+.note:empty{display:none}
+/* Fiches joueurs : assez larges pour libellé + compteur, une colonne sinon */
+.pgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.pgrid .pc .fld{grid-template-columns:minmax(0,1fr) auto}
+/* Détail de chaque étape dans la grille : visible et lisible sur ordinateur */
+.grid td .d{display:none}
+@media (min-width:961px){
+ .grid td{vertical-align:top}
+ .grid td .d{display:block;font-size:.85rem;line-height:1.35;color:var(--ink);opacity:.85;margin:4px auto 2px;max-width:28ch}
+ .grid td .c{font-size:.8rem}
+}
 </style>
 <p class="lead">Saisissez les totaux de chaque joueur, puis déroulez le calcul étape par étape comme à la table, dans l'ordre du bloc de score. En solo sur un même écran, rien n'est envoyé. Avec une salle en ligne, chacun remplit sa fiche en direct.</p>
 
@@ -565,7 +586,7 @@ cross:'<path d="M5 5l14 14M19 5L5 19" class="o"/>',
 age:'<path d="M5 4h14v3l-5 5 5 5v3H5v-3l5-5-5-5z"/>'
 };
 const one=(k,c)=>{if(k==='neighbors')k='img:b-nb';return one0(k,c)};
-const one0=(k,c)=>(typeof k==='string'&&k.startsWith('img:'))?'<img class="ic ico" src="icons/'+k.slice(4)+'.png" alt="" loading="lazy">':'<svg class="ic" viewBox="0 0 24 24" style="--c:'+(c||'currentColor')+'" aria-hidden="true">'+SVG[k]+'</svg>';
+const one0=(k,c)=>(typeof k==='string'&&k.startsWith('img:'))?'<img class="ic ico" src="img/'+k.slice(4)+'.png" alt="" loading="lazy">':'<svg class="ic" viewBox="0 0 24 24" style="--c:'+(c||'currentColor')+'" aria-hidden="true">'+SVG[k]+'</svg>';
 const ic=(k,c)=>Array.isArray(k)?'<span class="icp">'+k.map(x=>one(x[0],x[1])).join('')+'</span>':one(k,c);
 
 /* [id, nom, svg, couleur, groupe, description, origine] */
@@ -771,8 +792,8 @@ function renderIcons(){
  const SW=(!EXF||EXF==='Jeu de base')?SWATCHES.filter(x=>ok('couleur carte '+x[0]+' '+x[2])):[];
  const groups=[...new Set(L.map(i=>i[4]))];
  let h=groups.map(g=>'<div class="grp"><h2>'+g+'</h2><div class="ig">'+L.filter(i=>i[4]===g).map(i=>
-  '<div class="icard" id="ic-'+i[0]+'" tabindex="0" role="button" aria-label="Agrandir : '+esc(i[1])+'">'+(()=>{const s=ic(i[2],i[3]);return'<span class="bd'+(s.includes('ico')?' im':'')+'">'+s.split('#4d5368').join('#b4bbd0')+'</span>'})()+'<div><h3>'+i[1]+'</h3><p>'+i[5]+'</p><small>'+i[6]+'</small>'+(VARS[i[0]]?'<details class="var"><summary>Voir toutes les variantes</summary>'+VARS[i[0]].map(v=>'<div class="fch" data-fi="'+v+'" role="button" tabindex="0" aria-label="Agrandir les variantes"><img src="icons/fiches/'+v+'.webp" alt="Variantes : ressource au choix" loading="lazy"></div>').join('')+'</details>':'')+'</div></div>').join('')+'</div></div>').join('');
- if(SW.length)h+='<div class="grp"><h2>Couleurs de cartes</h2><div class="ig">'+SW.map(x=>'<div class="icard"'+(x[3]?' id="sw-'+SWATCHES.indexOf(x)+'" tabindex="0" role="button" aria-label="Agrandir : '+x[0]+'"':'')+'>'+(x[3]?'<img class="swimg" src="icons/'+x[3]+'.png" alt="" loading="lazy">':'<span class="swatch" style="background:'+x[1]+'"></span>')+'<div><h3>'+x[0]+'</h3><p>'+x[2]+'</p></div></div>').join('')+'</div></div>';
+  '<div class="icard" id="ic-'+i[0]+'" tabindex="0" role="button" aria-label="Agrandir : '+esc(i[1])+'">'+(()=>{const s=ic(i[2],i[3]);return'<span class="bd'+(s.includes('ico')?' im':'')+'">'+s.split('#4d5368').join('#b4bbd0')+'</span>'})()+'<div><h3>'+i[1]+'</h3><p>'+i[5]+'</p><small>'+i[6]+'</small>'+(VARS[i[0]]?'<details class="var"><summary>Voir toutes les variantes</summary>'+VARS[i[0]].map(v=>'<div class="fch" data-fi="'+v+'" role="button" tabindex="0" aria-label="Agrandir les variantes"><img src="img/fiches/'+v+'.webp" alt="Variantes : ressource au choix" loading="lazy"></div>').join('')+'</details>':'')+'</div></div>').join('')+'</div></div>').join('');
+ if(SW.length)h+='<div class="grp"><h2>Couleurs de cartes</h2><div class="ig">'+SW.map(x=>'<div class="icard"'+(x[3]?' id="sw-'+SWATCHES.indexOf(x)+'" tabindex="0" role="button" aria-label="Agrandir : '+x[0]+'"':'')+'>'+(x[3]?'<img class="swimg" src="img/'+x[3]+'.png" alt="" loading="lazy">':'<span class="swatch" style="background:'+x[1]+'"></span>')+'<div><h3>'+x[0]+'</h3><p>'+x[2]+'</p></div></div>').join('')+'</div></div>';
  $('icon-count').textContent=(L.length+SW.length)+' entrée'+((L.length+SW.length)>1?'s':'')+(terms.length?' pour cette recherche':' au total');
  $('icon-list').innerHTML=h||'<p class="lead">Aucune icône trouvée. Essayez un mot plus court.</p>';
 }
@@ -787,7 +808,7 @@ const stepsOn=()=>stepsFor(S.exp);
 function vals(p){const o={};FIELDS.forEach(f=>o[f[0]]=N(p.v[f[0]]));return o}
 let SHOWL=false;try{SHOWL=localStorage.getItem('sw-logos')==='1'}catch(e){}
 const FIMG={mil:'b-shield',coins:'b-coin',compass:'b-compass',tablet:'b-tablet',gear:'b-gear',wild:'b-wild',leaders:'l-card',debt:'t-debt1'};
-function fico(k){if(!SHOWL)return'';if(FIMG[k])return'<img class="fi" src="icons/'+FIMG[k]+'.png" alt="">';const c=CHIP[(k==='tablet'||k==='sciplus')?'sci':k]||['x','·'];return'<i class="fi rc '+c[0]+'" aria-hidden="true">'+c[1]+'</i>'}
+function fico(k){if(!SHOWL)return'';if(FIMG[k])return'<img class="fi" src="img/'+FIMG[k]+'.png" alt="">';const c=CHIP[(k==='tablet'||k==='sciplus')?'sci':k]||['x','·'];return'<i class="fi rc '+c[0]+'" aria-hidden="true">'+c[1]+'</i>'}
 function numField(i,f,ro,v){const id='f-'+i+'-'+f[0];
  return '<div class="fld"><label for="'+id+'">'+fico(f[0])+f[1]+'</label><div class="stp"'+(ro?' style="grid-template-columns:72px"':'')+'>'+(ro?'':'<button type="button" class="sb" data-step="-1" data-t="'+id+'" aria-label="Moins 1 : '+f[1]+'">−</button>')+
   '<input type="number" inputmode="numeric" step="1" id="'+id+'" data-i="'+i+'" data-k="'+f[0]+'" value="'+esc(v)+'" placeholder="0" title="'+f[2]+'"'+(ro?' readonly':'')+'>'+(ro?'':'<button type="button" class="sb" data-step="1" data-t="'+id+'" aria-label="Plus 1 : '+f[1]+'">+</button>')+'</div></div>'}
@@ -814,7 +835,7 @@ function renderGrid(){
  const vs=P.map(vals),rk=done?ranking():null;
  st.forEach((s,k)=>{
   h+='<tr'+(k===sh-1&&!done?' class="cur"':'')+'><th scope="row"><i class="rc '+(CHIP[s.k]||['x'])[0]+'">'+(CHIP[s.k]||['','·'])[1]+'</i>'+s.l+'</th>';
-  vs.forEach((v,j)=>{if(k<sh){const p=s.f(v).p;cum[j]+=p;h+='<td class="'+(p<0?'neg':'')+'"><span class="p">'+sg(p).replace('+','')+'</span><span class="c">cumul '+cum[j]+'</span></td>'}else h+='<td class="hid">·</td>'});
+  vs.forEach((v,j)=>{if(k<sh){const r=s.f(v),p=r.p;cum[j]+=p;h+='<td class="'+(p<0?'neg':'')+'"><span class="p">'+sg(p).replace('+','')+'</span><span class="d">'+esc(r.d)+'</span><span class="c">cumul '+cum[j]+'</span></td>'}else h+='<td class="hid">·</td>'});
   h+='</tr>'});
  const best=rk?Math.max(...rk.map(x=>x.t)):null;
  h+='<tr class="tot"><th scope="row"><i class="rc sg">Σ</i>Total</th>'+cum.map((c,j)=>{const w=done&&rk.find(x=>x.i===j).r===1;return'<td class="'+(w?'win':'')+'"><span class="p">'+c+'</span></td>'}).join('')+'</tr>';
@@ -857,6 +878,7 @@ const roomPlayers=()=>{const hostMe=R.hostId===R.me;const m=new Map(R.docs.map(d
 const isHost=()=>!R.on||R.hostId===R.me||(!R.docs.some(d=>d.id===R.hostId)&&roomPlayers()[0]?.id===R.me);
 const rmsg=t=>{$('r-msg').textContent=t||''};
 function roomUI(){
+ if(CUR==='calcul')setUrl('calcul',false);   /* /calcule?room=CODE tant qu'on est dans la salle */
  $('room-off').hidden=R.on;$('room-on').hidden=!R.on;
  $('r-code').textContent=R.code;$('mybar').hidden=!(R.on&&CUR==='calcul');
  $('lbl-n').hidden=R.on;
@@ -870,7 +892,7 @@ function renderRoster(){
  el.innerHTML=roomPlayers().map(p=>{const st=p.me?'Vous':p.id===R.hostId?'Chef':p.manual&&!p.owner?'Libre (ajouté à la main)':p.manual?'Pris':'Connecté';
   return '<div class="rrow"><b>'+esc(p.name||'—')+'</b><span class="chip">'+st+'</span>'+(hostMe&&!p.me?'<button class="btn" type="button" data-rm="'+esc(p.id)+'">Retirer</button>':'')+'</div>'}).join('')}
 async function copyText(t,ok){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}rmsg(ok)}
-const shareLink=()=>location.origin+location.pathname+'?salle='+R.code+'#calcul';
+const shareLink=()=>LOCALFILE?location.href.split('#')[0].split('?')[0]+'?room='+R.code+'#calcul':location.origin+'/calcule?room='+encodeURIComponent(R.code);
 function genCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 const rpath=c=>'rooms/'+c, ppath=(c,id)=>'rooms/'+c+'/players/'+id;
 function roErr(e){const c=e&&e.code;rmsg(c==='invalid_argument'?(SERVERMODE()?'Écriture refusée par le serveur (données invalides ou salle verrouillée).':'Écriture refusée : il faut avoir accès à la page en tant que Contributeur pour participer à une salle.'):c==='quota_exceeded'?(SERVERMODE()?'Le serveur est plein ou occupé : réessayez dans un instant.':'Base pleine : impossible d’enregistrer.'):'Connexion à la salle interrompue. Réessayez.')}
@@ -986,17 +1008,17 @@ function plBlock(d){
  const P=PDFS[d.id],main=P[0];
  const href=p=>LOCAL?'pdf/'+p[1]+'.pdf':OFF[d.id];
  if(!BEG)return '<div class="pl"><a class="pdfi" href="'+href(main)+'" target="_blank" rel="noopener" title="'+main[0]+' (PDF)" aria-label="'+main[0]+' (PDF)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><b>PDF</b></a></div>';
- return '<div class="pl">'+(LOCAL?P.map(p=>'<a href="pdf/'+p[1]+'.pdf" target="_blank" rel="noopener">'+p[0]+' (PDF)</a>').join(''):'<a href="'+OFF[d.id]+'" target="_blank" rel="noopener">Livret et fiches officiels (PDF) ↗</a>')+'<a href="#icones" data-fx="'+(d.id==='base'?'Jeu de base':d.name)+'">Symboles de cette extension</a></div>';
+ return '<div class="pl">'+(LOCAL?P.map(p=>'<a href="pdf/'+p[1]+'.pdf" target="_blank" rel="noopener">'+p[0]+' (PDF)</a>').join(''):'<a href="'+OFF[d.id]+'" target="_blank" rel="noopener">Livret et fiches officiels (PDF) ↗</a>')+'<a href="/effect" data-fx="'+(d.id==='base'?'Jeu de base':d.name)+'">Symboles de cette extension</a></div>';
 }
 function begBlock(id){
  const L=LOCAL&&LIVRET[id];
  if(!LOCAL)return '<div class="score"><h3 style="margin-bottom:4px">Pour une première partie</h3><p>Toutes les sections ci-dessous sont dépliées. Pour voir chaque effet avec ses illustrations, ouvrez « Fiches d’effets illustrées » dans l’en-tête de cette carte ; le livret officiel complet est dans le lien PDF juste au-dessus.</p></div>';
  if(!L)return '<div class="score"><h3 style="margin-bottom:4px">Livret illustré</h3><p>Aucun livret de règles n’est fourni pour cette extension : toutes ses règles sont dans les sections ci-dessous et dans la fiche des effets (PDF, en-tête de la carte).</p></div>';
- return '<div><h3>Livret illustré (touchez une page pour l’agrandir)</h3><div class="lv">'+L.map((n,i)=>'<button type="button" data-lv="'+n+'" aria-label="Page '+(i+1)+' du livret"><img src="icons/livret/'+n+'.webp" alt="" loading="lazy"><small>Page '+(i+1)+'</small></button>').join('')+'</div></div>';
+ return '<div><h3>Livret illustré (touchez une page pour l’agrandir)</h3><div class="lv">'+L.map((n,i)=>'<button type="button" data-lv="'+n+'" aria-label="Page '+(i+1)+' du livret"><img src="img/livret/'+n+'.webp" alt="" loading="lazy"><small>Page '+(i+1)+'</small></button>').join('')+'</div></div>';
 }
 function setBeg(v){BEG=v;try{localStorage.setItem('sw-beg',v?'1':'0')}catch(e){}$('beg').checked=v;renderDlc();buildToc()}
 document.addEventListener('click',e=>{
- const f=e.target.closest('[data-fi]');if(f){$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zfi" src="icons/fiches/'+f.dataset.fi+'.webp" alt=""></div>';$('zoom').hidden=false;$('zoom').querySelector('.zx').focus();return}
+ const f=e.target.closest('[data-fi]');if(f){$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zfi" src="img/fiches/'+f.dataset.fi+'.webp" alt=""></div>';$('zoom').hidden=false;$('zoom').querySelector('.zx').focus();return}
  const fx=e.target.closest('[data-fx]');if(fx){e.preventDefault();EXF=fx.dataset.fx;$('q').value='';go('icones');renderIcons();return}
  const l=e.target.closest('[data-lv]');if(l){const a=l.closest('article');LVS={list:LIVRET[a.id.slice(4)]||[],i:0};LVS.i=Math.max(0,LVS.list.indexOf(l.dataset.lv));lvShow();return}});
 document.addEventListener('change',e=>{if(e.target.id==='beg')setBeg(e.target.checked)});
@@ -1005,7 +1027,7 @@ document.addEventListener('change',e=>{if(e.target.id==='beg')setBeg(e.target.ch
 let LVS={list:[],i:0};
 function lvShow(){
  const n=LVS.list.length,i=LVS.i;
- $('zoom').innerHTML='<div class="zc big"><button type="button" class="zx" aria-label="Fermer">×</button><div class="zbar"><button type="button" class="zn" data-lvn="-1" aria-label="Page précédente"'+(i<=0?' disabled':'')+'>‹</button><span>Page '+(i+1)+' / '+n+'</span><button type="button" class="zn" data-lvn="1" aria-label="Page suivante"'+(i>=n-1?' disabled':'')+'>›</button></div><img class="zpage" src="icons/livret/'+LVS.list[i]+'.webp" alt="Page '+(i+1)+' du livret"></div>';
+ $('zoom').innerHTML='<div class="zc big"><button type="button" class="zx" aria-label="Fermer">×</button><div class="zbar"><button type="button" class="zn" data-lvn="-1" aria-label="Page précédente"'+(i<=0?' disabled':'')+'>‹</button><span>Page '+(i+1)+' / '+n+'</span><button type="button" class="zn" data-lvn="1" aria-label="Page suivante"'+(i>=n-1?' disabled':'')+'>›</button></div><img class="zpage" src="img/livret/'+LVS.list[i]+'.webp" alt="Page '+(i+1)+' du livret"></div>';
  $('zoom').hidden=false;const c=$('zoom').querySelector('.zc');if(c)c.scrollTop=0;
 }
 function lvStep(d){if($('zoom').hidden||!LVS.list.length||!$('zoom').querySelector('.zpage'))return;const j=LVS.i+d;if(j<0||j>=LVS.list.length)return;LVS.i=j;lvShow()}
@@ -1016,7 +1038,7 @@ document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedT
 
 /* ---------- Symbole en grand ---------- */
 function zoomOpen(id){
- if(id.startsWith('sw-')){const w=SWATCHES[+id.slice(3)];if(!w||!w[3])return;$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zcard" src="icons/'+w[3]+'.png" alt="Carte '+w[0]+'"><h2>Cartes '+w[0].toLowerCase()+'s</h2><p>'+w[2]+'</p><small>Couleurs de cartes · Jeu de base</small></div>';$('zoom').hidden=false;$('zoom').querySelector('.zx').focus();return}
+ if(id.startsWith('sw-')){const w=SWATCHES[+id.slice(3)];if(!w||!w[3])return;$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zcard" src="img/'+w[3]+'.png" alt="Carte '+w[0]+'"><h2>Cartes '+w[0].toLowerCase()+'s</h2><p>'+w[2]+'</p><small>Couleurs de cartes · Jeu de base</small></div>';$('zoom').hidden=false;$('zoom').querySelector('.zx').focus();return}
  const i=ICONS.find(x=>x[0]===id.slice(3));if(!i)return;
  const s=ic(i[2],i[3]);
  $('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><span class="bd'+(s.includes('ico')?' im':'')+'">'+s.split('#4d5368').join('#b4bbd0')+'</span><h2>'+i[1]+'</h2><p>'+i[5]+'</p><small>'+i[4]+' · '+i[6]+'</small></div>';
@@ -1040,11 +1062,30 @@ function showTab(t){
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  return t;
 }
+/* ---------- Adresses : / (règles), /effect (symboles), /calcule?room=CODE (calcul) ---------- */
+const PATHS={extensions:'/',icones:'/effect',calcul:'/calcule'};
+const PATH_TAB={'/':'extensions','/index.html':'extensions','/effect':'icones','/calcule':'calcul','/calculateur':'calcul'};
+const HASH_TAB={extensions:'extensions',icones:'icones',index:'icones',calcul:'calcul'};   /* anciens liens #… */
+const LOCALFILE=location.protocol==='file:';
+const FIRST_QUERY=location.search;                                                /* lu avant la normalisation de l'adresse */                                       /* page ouverte sans serveur : on garde les #… */
+function tabFromUrl(){const h=location.hash.slice(1);if(HASH_TAB[h])return HASH_TAB[h];return PATH_TAB[location.pathname]||'extensions'}
+function urlFor(tab){
+ if(LOCALFILE)return location.pathname+location.search+'#'+tab;
+ return PATHS[tab]+(tab==='calcul'&&R.on&&R.code?'?room='+encodeURIComponent(R.code):'');
+}
+function setUrl(tab,push){const u=urlFor(tab);if(u===location.pathname+location.search+location.hash)return;try{history[push?'pushState':'replaceState'](null,'',u)}catch(e){}}
 function go(tab,target){
- if(location.hash!=='#'+tab)location.hash=tab;else showTab(tab);
+ if(CUR!==tab)setUrl(tab,true);
+ showTab(tab);
  setTimeout(()=>{const e=target&&document.getElementById(target);if(e){e.scrollIntoView({block:'start',behavior:'smooth'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}},60);
 }
-window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+window.addEventListener('popstate',()=>showTab(tabFromUrl()));
+window.addEventListener('hashchange',()=>{const t=HASH_TAB[location.hash.slice(1)];if(t){showTab(t);setUrl(t,false)}});
+document.addEventListener('click',e=>{
+ const a=e.target.closest('.tabs a[data-tab]');
+ if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
+ e.preventDefault();go(a.dataset.tab);
+});
 
 /* ---------- Démarrage ---------- */
 function start(d){
@@ -1052,15 +1093,15 @@ function start(d){
  if(!st){try{const r=localStorage.getItem('sw-calc-v1');if(r)st=JSON.parse(r)}catch(e){}}
  if(st&&st.players&&st.players.length===8&&st.exp){S={...S,...st};S.n=Math.min(7,Math.max(2,+S.n||4));S.exp={leaders:!!st.exp.leaders,cities:!!st.exp.cities,armada:!!st.exp.armada,edifice:!!st.exp.edifice};S.players=S.players.map(p=>({name:p.name||'',v:{...EMPTY(),...(p.v||{})}}))}
  renderDlc();buildToc();setHH();$('beg').checked=BEG;renderIcons();renderCalc();
- showTab(location.hash.slice(1));
+ setUrl(showTab(tabFromUrl()),false);   /* normalise les anciens liens (#calcul, #icones) */
  initRoom();
  window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
 }
 async function initRoom(){
  try{$('r-name').value=localStorage.getItem('sw-name')||''}catch(e){}
  let c=null;try{c=localStorage.getItem('sw-room')}catch(e){}
- let q=null;try{q=new URLSearchParams(location.search).get('salle')}catch(e){}
- if(q){q=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(q&&q!==c){$('r-join').value=q;if(!location.hash)location.hash='calcul';showTab('calcul');rmsg('Code '+q+' prérempli : entrez votre nom (facultatif) puis Rejoindre.')}}
+ let q=null;try{const u=new URLSearchParams(FIRST_QUERY);q=u.get('room')||u.get('salle')}catch(e){}
+ if(q){q=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(q&&q!==c){$('r-join').value=q;showTab('calcul');if(!LOCALFILE)try{history.replaceState(null,'','/calcule?room='+encodeURIComponent(q))}catch(e){}rmsg('Code '+q+' prérempli : entrez votre nom (facultatif) puis Rejoindre.')}}
  if(c&&!(q&&q!==c))await joinRoom(c,false);
 }
 $('r-create').onclick=()=>joinRoom('',true);
@@ -1079,7 +1120,7 @@ document.addEventListener('click',e=>{
  const im=e.target.closest('.plw img');if(im){im.classList.toggle('z');return}
  const g=e.target.closest('[data-go]');if(g){e.preventDefault();go('extensions',g.dataset.go);return}
 });
-$('q').addEventListener('input',()=>{if(location.hash!=='#icones')location.hash='icones';renderIcons()});
+$('q').addEventListener('input',()=>{if(CUR!=='icones')go('icones');renderIcons()});
 $('n-players').addEventListener('change',e=>{S.n=Math.min(7,+e.target.value);S.shown=0;renderCalc();save()});
 Object.keys(S.exp).forEach(k=>$('x-'+k).addEventListener('change',e=>{
  if(R.on){if(isHost())roomPatch({exp:{...S.exp,[k]:e.target.checked}});else e.target.checked=!!S.exp[k];return}

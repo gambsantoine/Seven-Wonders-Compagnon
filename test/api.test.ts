@@ -73,12 +73,12 @@ test('HEAD renvoie les en-têtes sans corps', async () => {
 });
 
 test('fichiers hors liste et traversées de chemin refusés', async () => {
-  for (const u of ['/server.ts', '/src/app.ts', '/package.json', '/public/package.json', '/test/api.test.ts', '/icons/../server.js', '/%2e%2e/server.js', '/icons/', '/icons/x.png', '/public/index.html', '/..%2fserver.js', '/.env', '/Dockerfile'])
+  for (const u of ['/server.ts', '/src/app.ts', '/package.json', '/public/package.json', '/test/api.test.ts', '/img/../server.js', '/%2e%2e/server.js', '/img/', '/img/x.png', '/icons/b-wood.png', '/public/index.html', '/..%2fserver.js', '/.env', '/Dockerfile'])
     assert.equal((await req('GET', u)).s, 404, u);
-  assert.equal((await req('GET', '/icons/b-wood.png')).s, 200);
-  assert.equal((await req('GET', '/icons/fiches/f-sev-002.webp')).s, 200);
+  assert.equal((await req('GET', '/img/b-wood.png')).s, 200);
+  assert.equal((await req('GET', '/img/fiches/f-sev-002.webp')).s, 200);
   if (HAS_PDF) {
-    assert.equal((await req('GET', '/icons/livret/base-1.webp')).s, 200);
+    assert.equal((await req('GET', '/img/livret/base-1.webp')).s, 200);
     const pdf = await req('GET', '/pdf/livret-leaders.pdf');
     assert.equal(pdf.s, 200);
     assert.equal(pdf.h.get('content-type'), 'application/pdf');
@@ -287,4 +287,24 @@ test('limite de débit : 429 au-delà de 600 requêtes par minute', async () => 
   assert.equal(r.j.error, 'slow_down');
   ctx.app.limiter.hits.clear();
   assert.equal((await req('GET', '/')).s, 200);
+});
+
+test('la page est servie sur /effect, /calcule et /calculateur', async () => {
+  const home = (await req('GET', '/')).t;
+  for (const u of ['/effect', '/calcule', '/calculateur', '/calcule?room=ABCDE']) {
+    const r = await req('GET', u);
+    assert.equal(r.s, 200, u);
+    assert.equal(r.h.get('content-type'), 'text/html; charset=utf-8', u);
+    assert.equal(r.t, home, u + ' : même page, sans URL publique');
+  }
+  assert.equal((await req('GET', '/calcule/')).s, 404, 'pas de variante avec / final (chemins relatifs cassés)');
+  assert.equal((await req('GET', '/effects')).s, 404);
+});
+
+test('liens de la page : onglets en vraies adresses, lien de salle en ?room=', async () => {
+  const r = await req('GET', '/');
+  assert.ok(r.t.includes('<a href="/effect" data-tab="icones">'));
+  assert.ok(r.t.includes('<a href="/calcule" data-tab="calcul">'));
+  assert.ok(r.t.includes("'/calcule?room='"));
+  assert.ok(r.t.includes("u.get('room')||u.get('salle')"), 'les anciens liens ?salle= marchent encore');
 });

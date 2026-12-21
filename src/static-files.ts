@@ -25,22 +25,30 @@ const NO_CACHE = 'no-cache', ONE_DAY = 'public, max-age=86400', ONE_HOUR = 'publ
 /** Fichiers à la racine de public/ (hors page) ; absents = ignorés. */
 const ROOT_FILES = ['room-client.js', 'theme.js', 'score.js', 'favicon.svg', 'icon-192.png', 'icon-512.png',
   'apple-touch-icon.png', 'og-image.png', 'manifest.webmanifest'];
+/** Adresses de la page (une seule application, une vue par adresse) et adresse canonique de chacune. */
+export const PAGE_ROUTES: Record<string, string> = {
+  '/': '/',
+  '/index.html': '/',
+  '/effect': '/effect',
+  '/calcule': '/calcule',
+  '/calculateur': '/calcule',
+};
+const INDEXED = [...new Set(Object.values(PAGE_ROUTES))];
+
 /** Sous-dossiers d'images et de PDF ; les dossiers facultatifs (livrets, PDF) peuvent manquer. */
-const ASSET_DIRS = ['icons', 'icons/fiches', 'icons/livret', 'pdf'];
+/* Pas « icons/ » : Apache (Plesk) réserve /icons/ pour ses propres icônes et ne transmet pas ces adresses à Node. */
+const ASSET_DIRS = ['img', 'img/fiches', 'img/livret', 'pdf'];
 const ASSET_NAME = /^[A-Za-z0-9_-]+\.(png|webp|pdf)$/;
 
 const typeOf = (file: string): string => TYPES[path.extname(file)] ?? 'application/octet-stream';
 const sha256 = (s: string): string => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`;
 
-/** Prépare index.html et renvoie la page et la CSP qui autorise exactement ses scripts inline. */
+/** Prépare index.html (sans URL canonique) et renvoie la page et la CSP qui autorise exactement ses scripts inline. */
 function preparePage(publicDir: string, site: string): { html: string; csp: string } {
   let html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
   html = html.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\s*/g, '');            // aucune ressource externe
   if (fs.existsSync(path.join(publicDir, 'pdf'))) html = html.replace('const LOCAL=false;', 'const LOCAL=true;');   // livrets et PDF locaux
-  if (site) {                                                                                  // SEO : URL absolues
-    html = html.replace('content="og-image.png"', `content="${site}/og-image.png"`)
-      .replace('</head>', `<link rel="canonical" href="${site}/">\n<meta property="og:url" content="${site}/">\n</head>`);
-  }
+  if (site) html = html.replace('content="og-image.png"', `content="${site}/og-image.png"`);   // SEO : image absolue
   const hashes: string[] = [];
   html = html.replace(/<script>([\s\S]*?)<\/script>/g, (whole: string, code: string) => {
     hashes.push(sha256(code));
@@ -57,9 +65,15 @@ function robots(site: string): string {
   return 'User-agent: *\nAllow: /\nDisallow: /api/\n' + (site ? `Sitemap: ${site}/sitemap.xml\n` : '');
 }
 
+/** Page pour une adresse : URL canonique et og:url propres à la vue (si l'URL publique est connue). */
+function pageFor(html: string, site: string, canonical: string): string {
+  if (!site) return html;
+  return html.replace('</head>', `<link rel="canonical" href="${site}${canonical}">\n<meta property="og:url" content="${site}${canonical}">\n</head>`);
+}
+
 function sitemap(site: string): string {
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-    + `<url><loc>${site}/</loc><changefreq>monthly</changefreq></url></urlset>\n`;
+  const urls = INDEXED.map(u => `<url><loc>${site}${u}</loc><changefreq>monthly</changefreq></url>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`;
 }
 
 export function loadStaticSite(publicDir: string, site: string): StaticSite {
@@ -67,9 +81,8 @@ export function loadStaticSite(publicDir: string, site: string): StaticSite {
   const add = (url: string, buf: Buffer, type: string, cache: string): void => { files.set(url, { buf, type, cache }); };
 
   const { html, csp } = preparePage(publicDir, site);
-  const page = Buffer.from(html);
-  add('/', page, TYPES['.html']!, NO_CACHE);
-  add('/index.html', page, TYPES['.html']!, NO_CACHE);
+  const pages = new Map(INDEXED.map(c => [c, Buffer.from(pageFor(html, site, c))]));
+  for (const [route, canonical] of Object.entries(PAGE_ROUTES)) add(route, pages.get(canonical)!, TYPES['.html']!, NO_CACHE);
 
   for (const f of ROOT_FILES) {
     const fp = path.join(publicDir, f);
