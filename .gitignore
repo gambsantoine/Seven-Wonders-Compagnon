@@ -1,7 +1,5 @@
 node_modules/
 .DS_Store
-public/pdf/
-public/img/livret/
 
 # Local
 .env

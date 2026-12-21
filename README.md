@@ -87,7 +87,7 @@ public/theme.js        thème clair / sombre
 public/img/            icônes et images (pas « icons/ » : adresse réservée par Apache sous Plesk)
 ```
 
-Dossiers facultatifs, absents de ce dépôt : `public/pdf/` (PDF officiels) et `public/img/livret/` (pages du livret). Si `public/pdf/` existe, la page les propose en local ; sinon elle renvoie vers les pages officielles de l'éditeur.
+PDF officiels de Repos Production dans `public/pdf/` et pages du livret illustré dans `public/img/livret/` (WebP générées depuis les PDF). Si `public/pdf/` est absent, la page renvoie vers les pages officielles de l'éditeur.
 
 ## Droits
 
