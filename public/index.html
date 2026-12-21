@@ -311,7 +311,6 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 .grid th[scope=row]{text-align:left;font-weight:500;position:sticky;left:0;background:var(--surface);white-space:nowrap;z-index:1}
 .grid thead th:first-child{position:sticky;left:0;z-index:2;text-align:left}
 .grid td .p{font-weight:700;font-size:1.1rem}
-.grid td .c{display:block;font-size:.72rem;color:var(--muted)}
 .grid td.neg .p{color:var(--bad)}
 .grid td.hid{color:var(--line)}
 .grid tr.cur th,.grid tr.cur td{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
@@ -417,13 +416,6 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 /* Fiches joueurs : assez larges pour libellé + compteur, une colonne sinon */
 .pgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 .pgrid .pc .fld{grid-template-columns:minmax(0,1fr) auto}
-/* Détail de chaque étape dans la grille : visible et lisible sur ordinateur */
-.grid td .d{display:none}
-@media (min-width:961px){
- .grid td{vertical-align:top}
- .grid td .d{display:block;font-size:.85rem;line-height:1.35;color:var(--ink);opacity:.85;margin:4px auto 2px;max-width:28ch}
- .grid td .c{font-size:.8rem}
-}
 </style>
 <p class="lead">Saisissez les totaux de chaque joueur, puis déroulez le calcul étape par étape.</p>
 
@@ -941,7 +933,7 @@ function renderGrid(){
  const vs=P.map(vals),rk=done?ranking():null;
  st.forEach((s,k)=>{
   h+='<tr'+(k===sh-1&&!done?' class="cur"':'')+'><th scope="row" title="'+s.l+'" data-step="'+s.l+'"><i class="rc '+(CHIP[s.k]||['x'])[0]+'" aria-hidden="true">'+(CHIP[s.k]||['','·'])[1]+'</i><span class="sl">'+s.l+'</span></th>';
-  vs.forEach((v,j)=>{if(k<sh){const r=s.f(v),p=r.p;cum[j]+=p;h+='<td class="'+(p<0?'neg':'')+'"><span class="p">'+sg(p).replace('+','')+'</span><span class="d">'+esc(r.d)+'</span><span class="c">cumul '+cum[j]+'</span></td>'}else h+='<td class="hid">·</td>'});
+  vs.forEach((v,j)=>{if(k<sh){const r=s.f(v),p=r.p;cum[j]+=p;h+='<td class="'+(p<0?'neg':'')+'"><span class="p">'+sg(p).replace('+','')+'</span></td>'}else h+='<td class="hid">·</td>'});
   h+='</tr>'});
  const best=rk?Math.max(...rk.map(x=>x.t)):null;
  h+='<tr class="tot"><th scope="row"><i class="rc sg">Σ</i>Total</th>'+cum.map((c,j)=>{const w=done&&rk.find(x=>x.i===j).r===1;return'<td class="'+(w?'win':'')+'"><span class="p">'+c+'</span></td>'}).join('')+'</tr>';
