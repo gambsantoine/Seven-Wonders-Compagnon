@@ -30,9 +30,12 @@ export function createApp(config: Config): App {
 
   const server = http.createServer(async (req, res) => {
     try {
-      if (limiter.exceeded(clientIp(req))) return sendJson(res, 429, { error: 'slow_down' }, headers);
       const url = new URL(req.url ?? '/', 'http://x');
-      if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url, { store, headers, maxBodyBytes: LIMITS.maxBodyBytes });
+      if (url.pathname.startsWith('/api/')) {
+        // Seule l'API compte : une page charge ~190 images, et toute une table partage souvent la même adresse (wifi).
+        if (limiter.exceeded(clientIp(req))) return sendJson(res, 429, { error: 'slow_down' }, headers);
+        return await handleApi(req, res, url, { store, headers, maxBodyBytes: LIMITS.maxBodyBytes });
+      }
       if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { error: 'method' }, headers);
       const to = REDIRECTS[url.pathname];
       if (to) return redirect(res, to + url.search, headers);

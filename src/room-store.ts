@@ -6,7 +6,7 @@
  */
 import crypto from 'node:crypto';
 import type { Expansions, Values } from './fields.ts';
-import { cleanExpansions, cleanName, cleanShown, cleanTime, cleanValues } from './sanitize.ts';
+import { cleanExpansions, cleanName, cleanRoomName, cleanShown, cleanTime, cleanValues } from './sanitize.ts';
 
 export interface Player {
   name: string;
@@ -19,6 +19,7 @@ export interface Player {
 
 export interface Room {
   v: number;                   // version, incrémentée à chaque écriture (interrogation légère)
+  name: string;                // nom facultatif choisi par le chef (« Soirée chez Paul »)
   host: string;
   hostKey: string;
   exp: Expansions;
@@ -49,7 +50,7 @@ export function sameKey(a: unknown, b: unknown): boolean {
 export function snapshot(r: Room) {
   return {
     v: r.v,
-    room: { host: r.host, exp: r.exp, shown: r.shown, created: r.created },
+    room: { name: r.name, host: r.host, exp: r.exp, shown: r.shown, created: r.created },
     players: [...r.players].map(([id, p]) => ({ id, name: p.name, v: p.v, t: p.t, manual: p.manual, owner: p.owner })),
   };
 }
@@ -83,11 +84,11 @@ export class RoomStore {
     if (this.find(code)) return refuse(409, 'exists');
     if (this.rooms.size >= this.limits.maxRooms) return refuse(503, 'busy');
     const created = this.now();
-    this.rooms.set(code, { v: 1, host: who.me, hostKey: who.key, exp: cleanExpansions(body.exp), shown: 0, created, players: new Map() });
+    this.rooms.set(code, { v: 1, name: cleanRoomName(body.name), host: who.me, hostKey: who.key, exp: cleanExpansions(body.exp), shown: 0, created, players: new Map() });
     return { status: 201, body: { ok: true, created } };
   }
 
-  /** Extensions et étape affichée : chef seulement (ou relais si le chef a quitté). */
+  /** Nom, extensions et étape affichée : chef seulement (ou relais si le chef a quitté). */
   update(code: string, who: Caller, body: Body): Outcome {
     const r = this.find(code);
     if (!r) return refuse(404, 'no_room');
@@ -96,6 +97,7 @@ export class RoomStore {
       if (!hostGone || !sameKey(who.key, r.players.get(who.me)?.key)) return refuse(403, 'not_host');
       r.host = who.me; r.hostKey = who.key;
     }
+    if (body.name !== undefined) r.name = cleanRoomName(body.name);
     if (body.exp !== undefined) r.exp = cleanExpansions(body.exp);
     if (body.shown !== undefined) r.shown = cleanShown(body.shown);
     r.v++;

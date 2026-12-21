@@ -55,7 +55,7 @@ test('chaque vue indexée a sa propre URL canonique', async () => {
 
 test('derrière un proxy, la limite de débit suit X-Forwarded-For', async () => {
   ctx.app.limiter.hits.set('203.0.113.9', { n: 600, reset: Date.now() + 60e3 });
-  assert.equal((await ctx.req('GET', '/', { headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.1' } })).s, 429);
-  assert.equal((await ctx.req('GET', '/', { headers: { 'x-forwarded-for': '198.51.100.7' } })).s, 200);
-  assert.equal((await ctx.req('GET', '/')).s, 200);                   // sans en-tête : adresse du socket
+  assert.equal((await ctx.req('GET', '/api/r/NOPE9', { headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.1' } })).s, 429);
+  assert.equal((await ctx.req('GET', '/api/r/NOPE9', { headers: { 'x-forwarded-for': '198.51.100.7' } })).s, 404);
+  assert.equal((await ctx.req('GET', '/api/r/NOPE9')).s, 404);        // sans en-tête : adresse du socket
 });

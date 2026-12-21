@@ -8,6 +8,10 @@ const asRecord = (o: unknown): Record<string, unknown> => (o && typeof o === 'ob
 export const cleanName = (s: unknown): string =>
   String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 24);
 
+/** Nom de salle (facultatif) : mêmes règles que le pseudo, 40 caractères au plus. */
+export const cleanRoomName = (s: unknown): string =>
+  String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+
 /** Entier de 1 à 4 chiffres (signe accepté), en texte ; sinon ''. */
 export const cleanNumber = (s: unknown): string =>
   (typeof s === 'string' || typeof s === 'number') && /^-?\d{1,4}$/.test(String(s)) ? String(s) : '';

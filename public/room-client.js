@@ -59,7 +59,7 @@
       async get() { const s = await call('GET', '/api/r/' + code); return s ? { exists: true, data: () => s.room } : { exists: false, data: () => undefined }; },
       async set(d) {
         if (player) { await call('PUT', '/api/r/' + code + '/p/' + id, d); }
-        else { await call('POST', '/api/r/' + code, { exp: d.exp }, d.host); }
+        else { await call('POST', '/api/r/' + code, { exp: d.exp, name: d.name }, d.host); }
         poke(code);
       },
       async update(p) { await call('PATCH', '/api/r/' + code, p); poke(code); },

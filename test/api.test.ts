@@ -279,13 +279,19 @@ test('limite de salles', async () => {
   assert.ok(busy && created <= 300);
 });
 
-test('limite de débit : 429 au-delà de 600 requêtes par minute', async () => {
+test('limite de débit : 429 au-delà de 600 requêtes d\'API par minute', async () => {
   saturate(ctx.app);
-  const r = await req('GET', '/');
+  const r = await req('GET', '/api/r/NOPE9');
   assert.equal(r.s, 429);
   assert.equal(r.j.error, 'slow_down');
   ctx.app.limiter.hits.clear();
-  assert.equal((await req('GET', '/')).s, 200);
+  assert.equal((await req('GET', '/api/r/NOPE9')).s, 404);
+});
+
+test('les fichiers statiques ne comptent pas dans la limite (une table partage souvent la même adresse)', async () => {
+  saturate(ctx.app);
+  for (const u of ['/', '/effect', '/img/b-wood.png', '/score.js']) assert.equal((await req('GET', u)).s, 200, u);
+  ctx.app.limiter.hits.clear();
 });
 
 test('chaque vue a sa page : bon titre, bonne description, bonne vue visible', async () => {
