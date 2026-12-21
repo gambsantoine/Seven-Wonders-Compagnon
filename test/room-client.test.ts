@@ -1,41 +1,42 @@
-'use strict';
 /* Client de salle (public/room-client.js) branché sur le vrai serveur, dans un faux navigateur minimal. */
-const { test, before, after } = require('node:test');
-const assert = require('node:assert/strict');
-const path = require('node:path');
-const { start } = require('./helpers');
-const { server, rooms, hits } = require('../server.js');
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { saturate, useApp } from './helpers.ts';
 
-const FILE = path.join(__dirname, '..', 'public', 'room-client.js');
+const require = createRequire(import.meta.url);
+const FILE = require.resolve('../public/room-client.js');
+const G = globalThis as any;
 const realFetch = globalThis.fetch;
-let base;
+const ctx = useApp();
 
-function storage(init = {}, broken = false) {
+type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void; map: Map<string, string> };
+function storage(init: Record<string, string> = {}, broken = false): Storage {
   const m = new Map(Object.entries(init));
   return {
-    getItem: k => { if (broken) throw new Error('bloqué'); return m.has(k) ? m.get(k) : null; },
+    getItem: k => { if (broken) throw new Error('bloqué'); return m.has(k) ? m.get(k)! : null; },
     setItem: (k, v) => { if (broken) throw new Error('bloqué'); m.set(k, String(v)); },
     map: m,
   };
 }
+interface LoadOptions { ls?: Storage; win?: any; fetchImpl?: (u: string, o?: RequestInit) => Promise<Response> }
 /* Charge une copie neuve du client avec un faux window/document/localStorage. */
-function load({ ls = storage(), win = {}, fetchImpl } = {}) {
-  const listeners = {};
-  globalThis.window = win;
-  globalThis.localStorage = ls;
-  globalThis.document = { hidden: false, addEventListener: (t, f) => { listeners[t] = f; } };
-  globalThis.fetch = fetchImpl || ((u, o) => realFetch(base + u, o));
+function load({ ls = storage(), win = {}, fetchImpl }: LoadOptions = {}) {
+  const listeners: Record<string, () => void> = {};
+  G.window = win;
+  G.localStorage = ls;
+  G.document = { hidden: false, addEventListener: (t: string, f: () => void) => { listeners[t] = f; } };
+  G.fetch = fetchImpl ?? ((u: string, o?: RequestInit) => realFetch(ctx.base + u, o));
   delete require.cache[FILE];
   require(FILE);
-  return { db: win.SW_DB, ls, listeners };
+  return { db: win.SW_DB, ls, listeners: listeners as { visibilitychange: () => void } };
 }
-const wait = (cond, ms = 4000) => new Promise((res, rej) => {
+const wait = (cond: () => unknown, ms = 4000) => new Promise<void>((res, rej) => {
   const t0 = Date.now();
   (function loop() { if (cond()) return res(); if (Date.now() - t0 > ms) return rej(new Error('délai dépassé')); setTimeout(loop, 20); })();
 });
 
-before(async () => { ({ base } = await start(server)); });
-after(() => { server.close(); globalThis.fetch = realFetch; delete globalThis.window; delete globalThis.document; delete globalThis.localStorage; });
+after(() => { G.fetch = realFetch; delete G.window; delete G.document; delete G.localStorage; });
 
 test('dans l\'artefact Claude, le client ne s\'installe pas', () => {
   const { db } = load({ win: { claude: { use: () => {} } } });
@@ -45,13 +46,13 @@ test('dans l\'artefact Claude, le client ne s\'installe pas', () => {
 test('clé d\'appareil : créée une fois, réutilisée, jamais invalide', () => {
   const ls = storage();
   load({ ls });
-  const k = ls.map.get('sw-key');
+  const k = ls.map.get('sw-key') ?? '';
   assert.match(k, /^[a-z0-9]{24}$/);
   load({ ls });
   assert.equal(ls.map.get('sw-key'), k);
   const bad = storage({ 'sw-key': 'TROP-COURT' });
   load({ ls: bad });
-  assert.match(bad.map.get('sw-key'), /^[a-z0-9]{24}$/);
+  assert.match(bad.map.get('sw-key') ?? '', /^[a-z0-9]{24}$/);
 });
 
 test('sans localStorage (navigation privée) le client fonctionne quand même', async () => {
@@ -84,21 +85,21 @@ test('cycle complet d\'une salle : création, joueur, mise à jour, lecture, ret
 
 test('erreurs HTTP traduites en codes compris par la page', async () => {
   const { db } = load({ ls: storage({ 'sw-me': 'cli00002' }) });
-  await assert.rejects(db.doc('rooms/CLI01').update({ shown: 1 }), e => e.code === 'invalid_argument');           // 403 : pas chef
-  await assert.rejects(db.doc('rooms/CLI01').set({ host: 'cli00002' }), e => e.code === 'invalid_argument');      // 409 : existe déjà
-  for (const ip of ['127.0.0.1', '::ffff:127.0.0.1', '::1']) hits.set(ip, { n: 600, reset: Date.now() + 60e3 });
-  await assert.rejects(db.doc('rooms/CLI01').update({ shown: 1 }), e => e.code === 'quota_exceeded');            // 429
-  hits.clear();
+  await assert.rejects(db.doc('rooms/CLI01').update({ shown: 1 }), (e: any) => e.code === 'invalid_argument');           // 403 : pas chef
+  await assert.rejects(db.doc('rooms/CLI01').set({ host: 'cli00002' }), (e: any) => e.code === 'invalid_argument');      // 409 : existe déjà
+  saturate(ctx.app);
+  await assert.rejects(db.doc('rooms/CLI01').update({ shown: 1 }), (e: any) => e.code === 'quota_exceeded');            // 429
+  ctx.app.limiter.hits.clear();
   const down = load({ ls: storage({ 'sw-me': 'cli00002' }), fetchImpl: async () => new Response('{}', { status: 500 }) });
-  await assert.rejects(down.db.doc('rooms/CLI01').update({ shown: 1 }), e => e.code === 'unavailable' && e.message === 'http 500');
+  await assert.rejects(down.db.doc('rooms/CLI01').update({ shown: 1 }), (e: any) => e.code === 'unavailable' && e.message === 'http 500');
 });
 
 test('abonnements : la page reçoit salle et joueurs, puis seulement les changements', async () => {
   const { db, listeners } = load({ ls: storage({ 'sw-me': 'cli00003' }) });
   await db.doc('rooms/SUB01').set({ host: 'cli00003', exp: {} });
-  const roomSnaps = [], playerSnaps = [];
-  const offRoom = db.doc('rooms/SUB01').onSnapshot(s => roomSnaps.push(s));
-  const offPlayers = db.collection('rooms/SUB01/players').onSnapshot(s => playerSnaps.push(s));
+  const roomSnaps: any[] = [], playerSnaps: any[] = [];
+  const offRoom = db.doc('rooms/SUB01').onSnapshot((s: any) => roomSnaps.push(s));
+  const offPlayers = db.collection('rooms/SUB01/players').onSnapshot((s: any) => playerSnaps.push(s));
   await wait(() => roomSnaps.length >= 1 && playerSnaps.length >= 1);
   assert.equal(roomSnaps[0].exists, true);
   assert.equal(roomSnaps[0].data().host, 'cli00003');
@@ -109,11 +110,11 @@ test('abonnements : la page reçoit salle et joueurs, puis seulement les changem
   await wait(() => playerSnaps.length > n && playerSnaps.at(-1).size === 1);
   assert.equal(playerSnaps.at(-1).docs[0].data().name, 'Zoé');
 
-  document.hidden = true; listeners.visibilitychange();                            // onglet masqué : rien à faire
-  document.hidden = false; listeners.visibilitychange();                           // retour : relecture immédiate
+  G.document.hidden = true; listeners.visibilitychange();                            // onglet masqué : rien à faire
+  G.document.hidden = false; listeners.visibilitychange();                           // retour : relecture immédiate
   await new Promise(r => setTimeout(r, 100));
 
-  rooms.delete('SUB01');                                                           // salle disparue (expirée)
+  ctx.app.store.rooms.delete('SUB01');                                                           // salle disparue (expirée)
   db.doc('rooms/SUB01').get();
   await wait(() => roomSnaps.at(-1).exists === false, 5000);
   assert.equal(roomSnaps.at(-1).data(), undefined);
@@ -122,11 +123,11 @@ test('abonnements : la page reçoit salle et joueurs, puis seulement les changem
 
 test('connexion perdue : erreur « unavailable » après 3 échecs', async () => {
   let fail = false;
-  const { db } = load({ ls: storage({ 'sw-me': 'cli00004' }), fetchImpl: (u, o) => fail ? Promise.reject(new Error('réseau')) : realFetch(base + u, o) });
+  const { db } = load({ ls: storage({ 'sw-me': 'cli00004' }), fetchImpl: (u: string, o?: RequestInit) => fail ? Promise.reject(new Error('réseau')) : realFetch(ctx.base + u, o) });
   await db.doc('rooms/OFF01').set({ host: 'cli00004', exp: {} });
-  let err = null;
+  let err: any = null;
   fail = true;
-  const off = db.doc('rooms/OFF01').onSnapshot(() => {}, e => { err = e; });
+  const off = db.doc('rooms/OFF01').onSnapshot(() => {}, (e: any) => { err = e; });
   await wait(() => err, 8000);
   assert.equal(err.code, 'unavailable');
   assert.equal(err.message, 'offline');
@@ -136,9 +137,9 @@ test('connexion perdue : erreur « unavailable » après 3 échecs', async () =>
 test('se désabonner d\'une partie garde la boucle pour l\'autre', async () => {
   const { db } = load({ ls: storage({ 'sw-me': 'cli00005' }) });
   await db.doc('rooms/UNS01').set({ host: 'cli00005', exp: {} });
-  const a = [], b = [];
-  const offA = db.doc('rooms/UNS01').onSnapshot(s => a.push(s));
-  const offB = db.collection('rooms/UNS01/players').onSnapshot(s => b.push(s));
+  const a: any[] = [], b: any[] = [];
+  const offA = db.doc('rooms/UNS01').onSnapshot((s: any) => a.push(s));
+  const offB = db.collection('rooms/UNS01/players').onSnapshot((s: any) => b.push(s));
   await wait(() => a.length && b.length);
   offA();
   const n = b.length;
