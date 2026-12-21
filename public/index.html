@@ -1128,7 +1128,7 @@ function begBlock(id){
 }
 function setBeg(v){BEG=v;try{localStorage.setItem('sw-beg',v?'1':'0')}catch(e){}$('beg').checked=v;renderDlc();buildToc()}
 document.addEventListener('click',e=>{
- const f=e.target.closest('[data-fi]');if(f){$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zfi" src="img/fiches/'+f.dataset.fi+'.webp" alt=""></div>';$('zoom').hidden=false;$('zoom').querySelector('.zx').focus();return}
+ const f=e.target.closest('[data-fi]');if(f){$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zfi" src="img/fiches/'+f.dataset.fi+'.webp" alt=""></div>';zoomShow();$('zoom').querySelector('.zx').focus();return}
  const fx=e.target.closest('[data-fx]');if(fx){e.preventDefault();EXF=fx.dataset.fx;$('q').value='';go('icones');renderIcons();return}
  const l=e.target.closest('[data-lv]');if(l){const a=l.closest('article');LVS={list:LIVRET[a.id.slice(4)]||[],i:0};LVS.i=Math.max(0,LVS.list.indexOf(l.dataset.lv));lvShow();return}});
 document.addEventListener('change',e=>{if(e.target.id==='beg')setBeg(e.target.checked)});
@@ -1138,7 +1138,7 @@ let LVS={list:[],i:0};
 function lvShow(){
  const n=LVS.list.length,i=LVS.i;
  $('zoom').innerHTML='<div class="zc big"><button type="button" class="zx" aria-label="Fermer">×</button><div class="zbar"><button type="button" class="zn" data-lvn="-1" aria-label="Page précédente"'+(i<=0?' disabled':'')+'>‹</button><span>Page '+(i+1)+' / '+n+'</span><button type="button" class="zn" data-lvn="1" aria-label="Page suivante"'+(i>=n-1?' disabled':'')+'>›</button></div><img class="zpage" src="img/livret/'+LVS.list[i]+'.webp" alt="Page '+(i+1)+' du livret"></div>';
- $('zoom').hidden=false;const c=$('zoom').querySelector('.zc');if(c)c.scrollTop=0;
+ zoomShow();const c=$('zoom').querySelector('.zc');if(c)c.scrollTop=0;
 }
 function lvStep(d){if($('zoom').hidden||!LVS.list.length||!$('zoom').querySelector('.zpage'))return;const j=LVS.i+d;if(j<0||j>=LVS.list.length)return;LVS.i=j;lvShow()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lvn]');if(b&&!b.disabled)lvStep(+b.dataset.lvn)});
@@ -1147,14 +1147,20 @@ let tx=null;document.addEventListener('touchstart',e=>{tx=e.target.closest('#zoo
 document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>70)lvStep(dx<0?1:-1)},{passive:true});
 
 /* ---------- Symbole en grand ---------- */
+/* Fenêtre « en grand » : mémorise l'élément qui l'ouvre pour lui rendre le focus à la fermeture */
+let ZPREV=null;
+function zoomShow(){if($('zoom').hidden)ZPREV=document.activeElement;$('zoom').hidden=false}
+document.addEventListener('keydown',e=>{if(e.key!=='Tab'||$('zoom').hidden)return;   /* le focus reste dans la fenêtre */
+ const f=[...$('zoom').querySelectorAll('button,[href],input,[tabindex]:not([tabindex="-1"])')];if(!f.length)return;
+ const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 function zoomOpen(id){
- if(id.startsWith('sw-')){const w=SWATCHES[+id.slice(3)];if(!w||!w[3])return;$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zcard" src="img/'+w[3]+'.png" alt="Carte '+w[0]+'"><h2>Cartes '+w[0].toLowerCase()+'s</h2><p>'+w[2]+'</p><small>Couleurs de cartes · Jeu de base</small></div>';$('zoom').hidden=false;$('zoom').querySelector('.zx').focus();return}
+ if(id.startsWith('sw-')){const w=SWATCHES[+id.slice(3)];if(!w||!w[3])return;$('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><img class="zcard" src="img/'+w[3]+'.png" alt="Carte '+w[0]+'"><h2>Cartes '+w[0].toLowerCase()+'s</h2><p>'+w[2]+'</p><small>Couleurs de cartes · Jeu de base</small></div>';zoomShow();$('zoom').querySelector('.zx').focus();return}
  const i=ICONS.find(x=>x[0]===id.slice(3));if(!i)return;
  const s=ic(i[2],i[3]);
  $('zoom').innerHTML='<div class="zc"><button type="button" class="zx" aria-label="Fermer">×</button><span class="bd'+(s.includes('ico')?' im':'')+'">'+s.split('#4d5368').join('#b4bbd0')+'</span><h2>'+i[1]+'</h2><p>'+i[5]+'</p><small>'+i[4]+' · '+i[6]+'</small></div>';
- $('zoom').hidden=false;$('zoom').querySelector('.zx').focus();
+ zoomShow();$('zoom').querySelector('.zx').focus();
 }
-const zoomClose=()=>{$('zoom').hidden=true};
+const zoomClose=()=>{$('zoom').hidden=true;const p=ZPREV;ZPREV=null;if(p&&document.contains(p))p.focus()};
 document.addEventListener('click',e=>{
  if(!$('zoom').hidden&&(e.target.id==='zoom'||e.target.closest('.zx')))return zoomClose();
  const c=e.target.closest('.icard[id]');if(c&&!e.target.closest('a,details'))zoomOpen(c.id)});
@@ -1236,7 +1242,7 @@ document.addEventListener('click',e=>{
  const im=e.target.closest('.plw img');if(im){im.classList.toggle('z');return}
  const g=e.target.closest('[data-go]');if(g){e.preventDefault();const id=g.dataset.go.replace(/^dlc-/,'');if(SHUT.has(id))setShut(id,false);go('extensions',g.dataset.go);return}
 });
-$('q').addEventListener('input',()=>{if(CUR!=='icones')go('icones');renderIcons()});
+let QT=0;$('q').addEventListener('input',()=>{if(CUR!=='icones')go('icones');clearTimeout(QT);QT=setTimeout(renderIcons,120)});
 $('n-players').addEventListener('change',e=>{S.n=Math.min(7,+e.target.value);S.shown=0;renderCalc();save()});
 Object.keys(S.exp).forEach(k=>$('x-'+k).addEventListener('change',e=>{
  if(R.on){if(isHost())roomPatch({exp:{...S.exp,[k]:e.target.checked}});else e.target.checked=!!S.exp[k];return}
