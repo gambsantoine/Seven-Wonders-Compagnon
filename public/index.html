@@ -108,9 +108,9 @@ main{max-width:1040px;margin:0 auto;padding:20px 16px 64px}
     <div class="brand"><h1>Compagnon 7 Wonders</h1><span>Règles, symboles des cartes, score en salle</span></div>
     <div class="search" hidden><input id="q" type="search" placeholder="Chercher un symbole : compas, dette, Taxe…" autocomplete="off" aria-label="Chercher une icône"></div>
     <nav class="tabs" aria-label="Sections">
-      <a href="/" data-tab="extensions">Règles</a>
-      <a href="/effect" data-tab="icones">Symboles</a>
-      <a href="/calcule" data-tab="calcul">Calcul</a>
+      <a href="/" data-tab="extensions"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/></svg><span>Règles</span></a>
+      <a href="/effect" data-tab="icones"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="17.5" r="3.5"/></svg><span>Symboles</span></a>
+      <a href="/calcule" data-tab="calcul"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg><span>Calcul</span></a>
     </nav>
     <button type="button" class="theme-btn" id="theme-btn" aria-label="Changer de thème" hidden><svg class="ic-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   </div>
@@ -330,6 +330,51 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 .podium{margin:16px 0 0;padding:14px 16px;background:var(--soft);border-radius:12px;border-left:6px solid var(--gold)}
 .podium h3{font-size:1.2rem;margin-bottom:6px}
 .podium ol{margin:0;padding-left:1.4rem}
+/* Règles : extensions repliables */
+.dlc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dlc-t{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.dlc-t:hover{border-color:var(--accent)}
+.dlc-t svg{transition:transform .15s}
+.dlc.shut .dlc-t svg{transform:rotate(-90deg)}
+.dlc.shut .dlc-b,.dlc.shut .dlc-sum,.dlc.shut .pl{display:none}
+.dlc.shut .dlc-h{border-bottom:0}
+/* Navigation téléphone : icône + libellé, onglet actif en pastille ; bouton de thème aligné sur le titre */
+.tabs .ti{display:none}
+@media (max-width:720px){
+ .tabs{padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+ .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-top:0;border-radius:12px;font-size:.75rem;font-weight:600}
+ .tabs .ti{display:block}
+ .tabs a[aria-current="page"]{background:var(--soft);color:var(--accent);border-top:0}
+ .theme-btn{top:8px;transform:none}
+ main{padding-bottom:110px}
+ .foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+ .mybar{bottom:calc(64px + env(safe-area-inset-bottom))}
+ .toc-btn{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+/* Sections repliables : salle en ligne, explication du calcul */
+.room{display:block}
+.room>summary,.det-box>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.room>summary::-webkit-details-marker,.det-box>summary::-webkit-details-marker{display:none}
+.room>summary::before,.det-box>summary::before{content:'▸';color:var(--accent);font-size:.9rem;transition:transform .15s}
+.room[open]>summary::before,.det-box[open]>summary::before{transform:rotate(90deg)}
+.rsum-t{font-family:var(--f-display);font-size:1.25rem}
+.rsum-s{font-size:.85rem;color:var(--muted)}
+.rin{display:grid;gap:10px;margin-top:12px}
+.det-box{margin:22px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.det-box>summary h2{font-size:1.25rem;margin:0}
+.det-box .det{margin:12px 0 0}
+/* Pastille d'aide à côté de chaque champ */
+.lbl{display:flex;align-items:center;gap:6px;min-width:0}
+.hint{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--accent);font:700 .75rem/1 var(--f-body);display:grid;place-items:center;cursor:pointer;padding:0}
+.hint[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pgrid .pc .fld .hint-txt{grid-column:1/-1;margin:0;font-size:.85rem;color:var(--muted);background:var(--soft);border-radius:8px;padding:8px 10px}
+/* Affichage de salle (/salle?room=CODE) : grille seule, en grand */
+.tvbar{display:none}
+.tv .tvbar{display:flex;gap:10px 18px;align-items:baseline;flex-wrap:wrap;margin:0 0 16px}
+.tv .tvbar b{font-family:var(--f-display);font-size:2rem;letter-spacing:.2em;color:var(--accent)}
+.tv #v-calcul>.lead,.tv #room,.tv .cfg,.tv #players,.tv .bar button,.tv .tabs,.tv #mybar{display:none!important}
+.tv .grid{font-size:1.15rem}
+.tv .grid td .p{font-size:1.5rem}
 /* Salle en ligne : champs espacés, jamais collés */
 #room-off{display:grid;gap:14px}
 #room-off>h3,#room-off>p{margin:0}
@@ -354,9 +399,10 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 </style>
 <p class="lead">Saisissez les totaux de chaque joueur, puis déroulez le calcul étape par étape comme à la table, dans l'ordre du bloc de score. En solo sur un même écran, rien n'est envoyé. Avec une salle en ligne, chacun remplit sa fiche en direct.</p>
 
-<div class="room" id="room">
+<details class="room" id="room">
+  <summary><span class="rsum-t">Salle en ligne</span><span class="rsum-s" id="r-sum">chacun saisit son score sur son téléphone</span></summary>
+  <div class="rin">
   <div id="room-off">
-    <h3>Salle en ligne</h3>
     <p class="live" style="margin:0">Chacun remplit sa propre fiche depuis son appareil, en même temps. Tout le monde voit les scores arriver, et l’hôte déroule le calcul pour la table.</p>
     <label class="fld" style="max-width:320px">Votre nom (facultatif)<input id="r-name" maxlength="24" placeholder="Joueur" autocomplete="off"></label>
     <div class="rchoice">
@@ -366,14 +412,15 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
   </div>
   <div id="r-pick" hidden></div>
   <div id="room-on" hidden>
-    <div class="cfg-row"><span class="live">Code de la salle</span><span class="rcode" id="r-code"></span><button class="btn" id="r-copy" type="button">Copier le code</button><button class="btn" id="r-link" type="button">Copier le lien</button><button class="btn" id="r-leave" type="button">Quitter la salle</button></div>
+    <div class="cfg-row"><span class="live">Code de la salle</span><span class="rcode" id="r-code"></span><button class="btn" id="r-copy" type="button">Copier le code</button><button class="btn" id="r-link" type="button">Copier le lien</button><button class="btn" id="r-tv" type="button">Copier le lien d’affichage</button><a class="btn" id="r-tvo" href="/salle" target="_blank" rel="noopener">Ouvrir l’affichage ↗</a><button class="btn" id="r-leave" type="button">Quitter la salle</button></div>
     <p class="live" style="margin:0" id="r-count"></p>
     <div id="r-roster" class="roster"></div>
     <div id="r-add" class="cfg-row" hidden><label class="fld" style="min-width:170px">Ajouter un joueur à la main<input id="r-addname" maxlength="24" placeholder="Nom du joueur" autocomplete="off"></label><button class="btn" id="r-addb" type="button">Ajouter</button></div>
   </div>
   <p class="note" id="r-msg" role="status" style="margin:0"></p>
   <p class="note" id="r-note" style="margin:0">Les noms et scores saisis sont visibles par toutes les personnes qui ont le code. Pour écrire dans la salle, chacun doit avoir accès à cette page en tant que Contributeur (menu Partager).</p>
-</div>
+  </div>
+</details>
 
 <div class="cfg">
   <div class="cfg-row">
@@ -396,6 +443,7 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 
 <div class="pgrid" id="players"></div>
 
+<div class="tvbar" id="tvbar"><span class="live">Salle</span><b id="tv-code">—</b><span class="live" id="tv-count"></span><span class="note" id="tv-msg"></span></div>
 <h2 style="font-size:1.4rem;margin:0 0 10px">Grille de calcul</h2>
 <div class="bar">
   <button class="btn pri" id="b-next" type="button">Étape suivante</button>
@@ -406,7 +454,7 @@ table.grid{border-collapse:collapse;width:100%;min-width:420px;font-variant-nume
 </div>
 <div class="tw"><table class="grid" id="grid"></table></div>
 <div id="podium"></div>
-<div class="det" id="detail"></div>
+<details class="det-box" id="det-wrap" hidden><summary><h2>Explication du calcul</h2></summary><div class="det" id="detail"></div></details>
 </section>
 
 </main>
@@ -775,11 +823,17 @@ const norm=s=>[...String(s)].map(c=>c.normalize('NFD').replace(/[\u0300-\u036f]/
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ---------- Rendu : extensions et icônes ---------- */
 const sec=(t,b,o)=>'<details class="sec"'+(o||BEG?' open':'')+'><summary>'+t+'</summary>'+b+'</details>';
+/* Extensions repliables dans les Règles (choix mémorisé) */
+let SHUT=new Set();try{SHUT=new Set(JSON.parse(localStorage.getItem('sw-dlc-shut')||'[]'))}catch(e){}
+function setShut(id,shut){const a=$('dlc-'+id);if(!a)return;shut?SHUT.add(id):SHUT.delete(id);a.classList.toggle('shut',shut);
+ const b=a.querySelector('.dlc-t');if(b){b.setAttribute('aria-expanded',String(!shut));b.setAttribute('aria-label',(shut?'Déplier ':'Replier ')+a.querySelector('h2').textContent)}
+ try{localStorage.setItem('sw-dlc-shut',JSON.stringify([...SHUT]))}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target.closest('.dlc-t');if(t){const id=t.dataset.dlc;setShut(id,!SHUT.has(id))}});
 function renderDlc(){
  document.getElementById('dlc-jump').innerHTML=DLC.map(d=>'<li><a href="#extensions" data-go="dlc-'+d.id+'">'+d.name+'</a></li>').join('');
  const li=a=>'<ul class="dl">'+a.map(x=>'<li><b>'+x[0]+'</b>'+(x[1]?'<span>'+x[1]+'</span>':'')+'</li>').join('')+'</ul>';
  document.getElementById('dlc-list').innerHTML=DLC.map(d=>
- '<article class="dlc" id="dlc-'+d.id+'"><div class="dlc-h" style="--c:'+d.color+'"><h2>'+d.name+'</h2><div class="chips"><span class="chip">'+d.year+'</span><span class="chip">'+d.players+'</span><span class="chip">'+d.time+'</span><span class="chip'+(/Épuisée|Peu/.test(d.status)?' warn':'')+'">'+d.status+'</span></div><p style="margin:0;max-width:72ch">'+d.summary+'</p>'+plBlock(d)+'</div>'+
+ '<article class="dlc'+(SHUT.has(d.id)?' shut':'')+'" id="dlc-'+d.id+'"><div class="dlc-h" style="--c:'+d.color+'"><div class="dlc-top"><h2>'+d.name+'</h2><button type="button" class="dlc-t" data-dlc="'+d.id+'" aria-expanded="'+!SHUT.has(d.id)+'" aria-controls="dlc-'+d.id+'" aria-label="'+(SHUT.has(d.id)?'Déplier ':'Replier ')+d.name+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><div class="chips"><span class="chip">'+d.year+'</span><span class="chip">'+d.players+'</span><span class="chip">'+d.time+'</span><span class="chip'+(/Épuisée|Peu/.test(d.status)?' warn':'')+'">'+d.status+'</span></div><p class="dlc-sum" style="margin:0;max-width:72ch">'+d.summary+'</p>'+plBlock(d)+'</div>'+
  '<div class="dlc-b">'+(BEG?begBlock(d.id):'')+sec('Contenu',li(d.contents),0)+(d.setup?sec('Mise en place',li(d.setup),1):'')+sec('Règles et déroulement',li(d.rules),1)+(d.end?sec('Fin de partie',li(d.end),1):'')+'<div class="score"><h3 style="margin-bottom:4px">Bloc de score</h3><p>'+d.scoring+'</p></div><p class="note" style="margin:0">'+d.tips+'</p></div></article>').join('')+
  '<p class="note">'+OTHER_GAMES+'</p>';
 }
@@ -802,16 +856,38 @@ function renderIcons(){
 const EMPTY=()=>Object.fromEntries(FIELDS.map(f=>[f[0],'']));
 let S={n:4,exp:{leaders:false,cities:false,armada:false,edifice:false},players:Array.from({length:8},(_,i)=>({name:'Joueur '+(i+1),v:EMPTY()})),shown:0};
 const $=id=>document.getElementById(id);
-function save(){if(R.on)return;try{localStorage.setItem('sw-calc-v1',JSON.stringify(S))}catch(e){}}
-const active=()=>R.on?roomPlayers():S.players.slice(0,S.n);
+function save(){if(R.on||V.on)return;try{localStorage.setItem('sw-calc-v1',JSON.stringify(S))}catch(e){}}
+const active=()=>V.on?viewPlayers():R.on?roomPlayers():S.players.slice(0,S.n);
 const stepsOn=()=>stepsFor(S.exp);
 function vals(p){const o={};FIELDS.forEach(f=>o[f[0]]=N(p.v[f[0]]));return o}
 let SHOWL=false;try{SHOWL=localStorage.getItem('sw-logos')==='1'}catch(e){}
 const FIMG={mil:'b-shield',coins:'b-coin',compass:'b-compass',tablet:'b-tablet',gear:'b-gear',wild:'b-wild',leaders:'l-card',debt:'t-debt1'};
 function fico(k){if(!SHOWL)return'';if(FIMG[k])return'<img class="fi" src="img/'+FIMG[k]+'.png" alt="">';const c=CHIP[(k==='tablet'||k==='sciplus')?'sci':k]||['x','·'];return'<i class="fi rc '+c[0]+'" aria-hidden="true">'+c[1]+'</i>'}
-function numField(i,f,ro,v){const id='f-'+i+'-'+f[0];
- return '<div class="fld"><label for="'+id+'">'+fico(f[0])+f[1]+'</label><div class="stp"'+(ro?' style="grid-template-columns:72px"':'')+'>'+(ro?'':'<button type="button" class="sb" data-step="-1" data-t="'+id+'" aria-label="Moins 1 : '+f[1]+'">−</button>')+
-  '<input type="number" inputmode="numeric" step="1" id="'+id+'" data-i="'+i+'" data-k="'+f[0]+'" value="'+esc(v)+'" placeholder="0" title="'+f[2]+'"'+(ro?' readonly':'')+'>'+(ro?'':'<button type="button" class="sb" data-step="1" data-t="'+id+'" aria-label="Plus 1 : '+f[1]+'">+</button>')+'</div></div>'}
+/* Aide de chaque champ : ce qu'il faut compter (pastille « i ») */
+const HELP={
+ mil:'Additionnez vos jetons Conflit militaire : victoires (+1 à l’Âge I, +3 à l’Âge II, +5 à l’Âge III) moins les jetons Défaite (−1 chacun).',
+ coins:'Le nombre de pièces que vous avez en fin de partie. Le calcul en tire 1 point par lot de 3 pièces.',
+ wonder:'Les points de victoire des étapes de votre Merveille que vous avez construites (indiqués sur le plateau).',
+ civil:'La somme des points de vos cartes bleues (bâtiments civils).',
+ commerce:'Les points rapportés par vos cartes jaunes (surtout celles de l’Âge III, selon leur effet).',
+ guild:'Les points de vos cartes violettes (Guildes) : ils dépendent souvent des cartes de vos voisins, comptez-les à la main.',
+ compass:'Le nombre de symboles Compas de vos cartes vertes (et autres effets qui en donnent).',
+ tablet:'Le nombre de symboles Tablette de vos cartes vertes (et autres effets qui en donnent).',
+ gear:'Le nombre de symboles Engrenage de vos cartes vertes (et autres effets qui en donnent).',
+ wild:'Les symboles scientifiques au choix (Guilde des Scientifiques, certaines Merveilles…) : le calcul les place au mieux pour vous.',
+ sciplus:'Armada : chaque bonus ajoute 1 symbole au type que vous avez le plus. Les symboles copiés d’un voisin s’ajoutent directement aux compas, tablettes ou engrenages.',
+ leaders:'La somme des points de victoire de vos Chefs recrutés (extension Leaders).',
+ cities:'La somme des points de vos cartes noires (extension Cities).',
+ debt:'La valeur totale de vos jetons Dette (Cities). Elle est retirée de votre score.',
+ fleet:'Armada : les points de la case atteinte sur la piste bleue de votre Chantier Naval.',
+ naval:'Armada : vos jetons de conflit naval, victoires moins défaites.',
+ island:'Armada : la somme des points de vos cartes Île.',
+ edifice:'Edifice : récompenses des projets moins pénalités, pions de participation et dettes.',
+ adj:'Tout autre point à ajouter ou à retirer qui n’entre dans aucune case (effet particulier, correction).'};
+function numField(i,f,ro,v){const id='f-'+i+'-'+f[0],hid='h-'+i+'-'+f[0];
+ return '<div class="fld"><span class="lbl"><label for="'+id+'">'+fico(f[0])+f[1]+'</label><button type="button" class="hint" data-hint="'+hid+'" aria-expanded="false" aria-controls="'+hid+'" aria-label="Que mettre dans '+f[1]+' ?">i</button></span><div class="stp"'+(ro?' style="grid-template-columns:72px"':'')+'>'+(ro?'':'<button type="button" class="sb" data-step="-1" data-t="'+id+'" aria-label="Moins 1 : '+f[1]+'">−</button>')+
+  '<input type="number" inputmode="numeric" step="1" id="'+id+'" data-i="'+i+'" data-k="'+f[0]+'" value="'+esc(v)+'" placeholder="0" title="'+f[2]+'"'+(ro?' readonly':'')+'>'+(ro?'':'<button type="button" class="sb" data-step="1" data-t="'+id+'" aria-label="Plus 1 : '+f[1]+'">+</button>')+'</div><p class="hint-txt" id="'+hid+'" hidden>'+(HELP[f[0]]||f[2])+'</p></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('.hint');if(!b)return;const t=$(b.dataset.hint);if(!t)return;t.hidden=!t.hidden;b.setAttribute('aria-expanded',String(!t.hidden))});
 function renderPlayers(){
  $('players').innerHTML=active().map((p,i)=>{
   const ro=R.on&&!p.edit;
@@ -845,6 +921,7 @@ function renderGrid(){
  $('b-next').disabled=done;$('b-prev').disabled=sh===0;$('b-all').disabled=done;
  if(R.on&&!isHost())['b-next','b-prev','b-all','b-restart'].forEach(i=>$(i).disabled=true);
  // détail
+ $('det-wrap').hidden=sh===0;
  $('detail').innerHTML=st.slice(0,sh).map((s,k)=>'<section><h3>'+(k+1)+'. '+s.l+'</h3><ul>'+P.map((p,j)=>{const r=s.f(vs[j]);return'<li><b>'+esc(p.name||'—')+'</b><span>'+r.d+(r.x||'')+'</span><em>'+sg(r.p)+'</em></li>'}).join('')+'</ul></section>').join('');
  // podium
  if(done){const order=rk;const w=order.filter(x=>x.r===1);
@@ -880,6 +957,7 @@ const rmsg=t=>{$('r-msg').textContent=t||''};
 function roomUI(){
  if(CUR==='calcul')setUrl('calcul',false);   /* /calcule?room=CODE tant qu'on est dans la salle */
  $('room-off').hidden=R.on;$('room-on').hidden=!R.on;
+ $('r-sum').textContent=R.on?'salle '+R.code+' · '+roomPlayers().length+'/7 joueurs':'chacun saisit son score sur son téléphone';if(R.on){$('room').open=true;$('r-tvo').href=tvLink(R.code)}
  $('r-code').textContent=R.code;$('mybar').hidden=!(R.on&&CUR==='calcul');
  $('lbl-n').hidden=R.on;
  document.querySelectorAll('#cfg-ext input').forEach(i=>i.disabled=R.on&&!isHost());
@@ -902,12 +980,33 @@ async function writeMine(){if(!R.on)return;try{await R.db.doc(ppath(R.code,R.pid
   rmsg('')}catch(e){roErr(e)}}
 function scheduleWrite(){clearTimeout(R.wt);R.wt=setTimeout(()=>{R.wq=R.wq.then(writeMine)},450)}
 const ROOM_MS=4*3600e3;
+/* ---------- Affichage d'une salle (/salle?room=CODE) : lecture seule, pour un écran partagé ---------- */
+const V={on:false,code:'',docs:[],unsubs:[]};
+const viewPlayers=()=>V.docs.slice().sort((a,b)=>(a.t-b.t)||(a.id<b.id?-1:1)).slice(0,7).map(d=>({id:d.id,me:false,edit:false,manual:!!d.manual,owner:d.owner||'',name:String(d.name||'').slice(0,24),v:d.v||EMPTY()}));
+const tvLink=c=>(LOCALFILE?location.href.split('#')[0].split('?')[0]:location.origin+'/salle')+'?room='+encodeURIComponent(c);
+async function startView(code){
+ document.documentElement.classList.add('tv');V.on=true;showTab('calcul');renderGrid();   /* jamais les joueurs locaux sur l'écran partagé */
+ code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);$('tv-code').textContent=code||'—';
+ const msg=t=>{$('tv-msg').textContent=t||''};
+ if(code.length<4){msg('Lien incomplet : il manque le code de la salle (?room=CODE).');return}
+ const db=await getDb();if(!db){msg('Affichage indisponible ici (serveur absent).');return}
+ V.code=code;$('det-wrap').open=true;
+ V.unsubs=[
+  db.doc(rpath(code)).onSnapshot(s=>{
+   if(!s.exists){msg('Salle introuvable ou fermée (durée maximale : 4 heures).');return}
+   msg('');const x=s.data()||{},e=x.exp||{};['leaders','cities','armada','edifice'].forEach(k=>S.exp[k]=!!e[k]);S.shown=Math.max(0,+x.shown||0);renderGrid()},()=>msg('Connexion interrompue, nouvelle tentative…')),
+  db.collection(rpath(code)+'/players').onSnapshot(s=>{
+   V.docs=s.docs.map(x=>{const y=x.data()||{};return{id:x.id,name:y.name,v:y.v,t:+y.t||0,manual:!!y.manual,owner:String(y.owner||'')}});
+   const n=Math.min(V.docs.length,7);$('tv-count').textContent=n+' joueur'+(n>1?'s':'')+' · le chef de la salle déroule le calcul';renderGrid()})];
+}
+/* Nom par défaut : « Joueur N », premier numéro libre de 1 à 7 */
+function nextPlayerName(docs){const used=new Set(docs.map(d=>String(d.name||'').trim().toLowerCase()));for(let k=1;k<=7;k++)if(!used.has('joueur '+k))return'Joueur '+k;return'Joueur '+(docs.length+1)}
 function showPick(code,free){const el=$('r-pick');el.hidden=false;el.innerHTML='<p class="live" style="margin:0">Le chef de la salle a déjà ajouté des joueurs. Choisissez le vôtre, ou créez votre propre joueur avec le nom ci-dessus.</p><div class="cfg-row">'+free.map(d=>'<button class="btn" type="button" data-slot="'+esc(d.id)+'" data-code="'+esc(code)+'">Je suis '+esc(String(d.name||'—'))+'</button>').join('')+'<button class="btn pri" type="button" data-fresh="'+esc(code)+'">Créer mon joueur</button></div>';rmsg('')}
 async function joinRoom(code,create,opt){
  opt=opt||{};$('r-pick').hidden=true;
  rmsg('Connexion…');
  const db=await getDb();if(!db){rmsg('Les salles ne sont pas disponibles ici (serveur ou base partagée absente). Le calcul local reste utilisable.');return}
- const nm=($('r-name').value.trim()||'Joueur').slice(0,24);try{localStorage.setItem('sw-name',$('r-name').value.trim())}catch(e){}
+ const typed=$('r-name').value.trim().slice(0,24);let nm=typed;try{localStorage.setItem('sw-name',typed)}catch(e){}
  try{
   const me=meId();
   if(create){let ok=false;for(let k=0;k<5&&!ok;k++){code=genCode();const s=await db.doc(rpath(code)).get();if(!s.exists)ok=true}
@@ -919,10 +1018,11 @@ async function joinRoom(code,create,opt){
   const pl=await db.collection(rpath(code)+'/players').get();
   const docs=pl.docs.map(x=>({id:x.id,...(x.data()||{})}));
   const mineDoc=docs.find(d=>d.owner===me)||docs.find(d=>d.id===me);
+  if(!nm)nm=nextPlayerName(docs);                                       /* Joueur 1, 2, 3… dans l'ordre d'arrivée */
   if(!mineDoc){
    const free=docs.filter(d=>d.manual&&!d.owner);
    if(!create&&!opt.fresh&&!opt.slot&&free.length){showPick(code,free);return}
-   if(!opt.slot&&docs.length>=7){rmsg('Salle pleine : 7 joueurs maximum.');return}}
+   if(!opt.slot&&docs.length>=7){rmsg('Salle complète : 7 joueurs maximum.');return}}
   let pid=me;
   if(mineDoc){pid=mineDoc.id;R.mine={name:String(mineDoc.name||nm).slice(0,24),v:{...EMPTY(),...(mineDoc.v||{})},t:+mineDoc.t||Date.now(),manual:!!mineDoc.manual,owner:mineDoc.owner||''}}
   else if(opt.slot){const sd=docs.find(d=>d.id===opt.slot&&d.manual&&!d.owner);if(!sd){rmsg('Ce joueur vient d’être pris. Choisissez-en un autre.');return}
@@ -946,7 +1046,7 @@ async function joinRoom(code,create,opt){
  }catch(e){roErr(e)}
 }
 async function addManual(){if(!R.on||R.hostId!==R.me||roomPlayers().length>=7)return;
- const nm=($('r-addname').value.trim()||'Joueur '+(roomPlayers().length+1)).slice(0,24),id='m'+Math.random().toString(36).slice(2,10);
+ const nm=($('r-addname').value.trim()||nextPlayerName(roomPlayers())).slice(0,24),id='m'+Math.random().toString(36).slice(2,10);
  try{await R.db.doc(ppath(R.code,id)).set({name:nm,v:EMPTY(),t:Date.now(),manual:true,owner:''});$('r-addname').value='';rmsg('')}catch(e){roErr(e)}}
 async function removePlayer(id){if(!R.on||R.hostId!==R.me||id===R.pid)return;delete R.local[id];try{await R.db.doc(ppath(R.code,id)).delete()}catch(e){roErr(e)}}
 async function leaveRoom(){
@@ -985,6 +1085,7 @@ function buildToc(){
 function tocOpen(o){$('toc').classList.toggle('open',o);$('toc-ov').hidden=!o;$('toc-btn').setAttribute('aria-expanded',o)}
 function tocGo(id){
  const e=document.getElementById(id);if(!e)return;
+ const a=e.closest('.dlc');if(a&&a.classList.contains('shut'))setShut(a.id.slice(4),false);   /* on déplie l'extension visée */
  if(e.tagName==='DETAILS')e.open=true;
  e.scrollIntoView({block:'start',behavior:'smooth'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash');
 }
@@ -1064,13 +1165,15 @@ function showTab(t){
 }
 /* ---------- Adresses : / (règles), /effect (symboles), /calcule?room=CODE (calcul) ---------- */
 const PATHS={extensions:'/',icones:'/effect',calcul:'/calcule'};
-const PATH_TAB={'/':'extensions','/index.html':'extensions','/effect':'icones','/calcule':'calcul','/calculateur':'calcul'};
+const PATH_TAB={'/':'extensions','/index.html':'extensions','/effect':'icones','/calcule':'calcul','/calculateur':'calcul','/salle':'calcul'};
 const HASH_TAB={extensions:'extensions',icones:'icones',index:'icones',calcul:'calcul'};   /* anciens liens #… */
 const LOCALFILE=location.protocol==='file:';
-const FIRST_QUERY=location.search;                                                /* lu avant la normalisation de l'adresse */                                       /* page ouverte sans serveur : on garde les #… */
+const FIRST_QUERY=location.search;
+const TV_MODE=!LOCALFILE&&location.pathname==='/salle';                           /* affichage de salle : l'adresse ne change jamais */                                                /* lu avant la normalisation de l'adresse */                                       /* page ouverte sans serveur : on garde les #… */
 function tabFromUrl(){const h=location.hash.slice(1);if(HASH_TAB[h])return HASH_TAB[h];return PATH_TAB[location.pathname]||'extensions'}
 function urlFor(tab){
  if(LOCALFILE)return location.pathname+location.search+'#'+tab;
+if(TV_MODE)return location.pathname+location.search;
  return PATHS[tab]+(tab==='calcul'&&R.on&&R.code?'?room='+encodeURIComponent(R.code):'');
 }
 function setUrl(tab,push){const u=urlFor(tab);if(u===location.pathname+location.search+location.hash)return;try{history[push?'pushState':'replaceState'](null,'',u)}catch(e){}}
@@ -1093,11 +1196,13 @@ function start(d){
  if(!st){try{const r=localStorage.getItem('sw-calc-v1');if(r)st=JSON.parse(r)}catch(e){}}
  if(st&&st.players&&st.players.length===8&&st.exp){S={...S,...st};S.n=Math.min(7,Math.max(2,+S.n||4));S.exp={leaders:!!st.exp.leaders,cities:!!st.exp.cities,armada:!!st.exp.armada,edifice:!!st.exp.edifice};S.players=S.players.map(p=>({name:p.name||'',v:{...EMPTY(),...(p.v||{})}}))}
  renderDlc();buildToc();setHH();$('beg').checked=BEG;renderIcons();renderCalc();
+ const wide=matchMedia('(min-width:721px)').matches;$('det-wrap').open=wide;$('room').open=wide||/[?&](room|salle)=/.test(FIRST_QUERY);
  setUrl(showTab(tabFromUrl()),false);   /* normalise les anciens liens (#calcul, #icones) */
  initRoom();
  window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
 }
 async function initRoom(){
+ if(TV_MODE){let c='';try{c=new URLSearchParams(FIRST_QUERY).get('room')||''}catch(e){}return startView(c)}
  try{$('r-name').value=localStorage.getItem('sw-name')||''}catch(e){}
  let c=null;try{c=localStorage.getItem('sw-room')}catch(e){}
  let q=null;try{const u=new URLSearchParams(FIRST_QUERY);q=u.get('room')||u.get('salle')}catch(e){}
@@ -1108,6 +1213,7 @@ $('r-create').onclick=()=>joinRoom('',true);
 $('r-joinb').onclick=()=>joinRoom($('r-join').value,false);
 $('r-join').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('r-join').value,false)});
 $('r-leave').onclick=leaveRoom;
+$('r-tv').onclick=()=>copyText(tvLink(R.code),'Lien d’affichage copié : ouvrez-le sur un écran partagé (télé, ordinateur) pour suivre le calcul.');
 $('r-copy').onclick=()=>copyText(R.code,'Code copié.');
 $('r-link').onclick=()=>copyText(shareLink(),'Lien copié : il ouvre la page avec le code déjà saisi.');
 $('r-addb').onclick=addManual;
@@ -1118,7 +1224,7 @@ document.addEventListener('click',e=>{
  const sb=e.target.closest('.sb');if(sb){const inp=$(sb.dataset.t);if(inp&&!inp.readOnly){inp.value=String((parseInt(inp.value,10)||0)+ +sb.dataset.step);inp.dispatchEvent(new Event('input',{bubbles:true}))}return}
  const fb=e.target.closest('[data-exf]');if(fb){EXF=fb.dataset.exf;renderIcons();return}
  const im=e.target.closest('.plw img');if(im){im.classList.toggle('z');return}
- const g=e.target.closest('[data-go]');if(g){e.preventDefault();go('extensions',g.dataset.go);return}
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();const id=g.dataset.go.replace(/^dlc-/,'');if(SHUT.has(id))setShut(id,false);go('extensions',g.dataset.go);return}
 });
 $('q').addEventListener('input',()=>{if(CUR!=='icones')go('icones');renderIcons()});
 $('n-players').addEventListener('change',e=>{S.n=Math.min(7,+e.target.value);S.shown=0;renderCalc();save()});

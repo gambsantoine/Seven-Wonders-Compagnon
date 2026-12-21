@@ -32,6 +32,7 @@ export const PAGE_ROUTES: Record<string, string> = {
   '/effect': '/effect',
   '/calcule': '/calcule',
   '/calculateur': '/calcule',
+  '/salle': '/calcule',          // affichage d'une salle en lecture seule (écran partagé)
 };
 const INDEXED = [...new Set(Object.values(PAGE_ROUTES))];
 

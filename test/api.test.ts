@@ -289,9 +289,9 @@ test('limite de débit : 429 au-delà de 600 requêtes par minute', async () => 
   assert.equal((await req('GET', '/')).s, 200);
 });
 
-test('la page est servie sur /effect, /calcule et /calculateur', async () => {
+test('la page est servie sur /effect, /calcule, /calculateur et /salle', async () => {
   const home = (await req('GET', '/')).t;
-  for (const u of ['/effect', '/calcule', '/calculateur', '/calcule?room=ABCDE']) {
+  for (const u of ['/effect', '/calcule', '/calculateur', '/calcule?room=ABCDE', '/salle?room=ABCDE']) {
     const r = await req('GET', u);
     assert.equal(r.s, 200, u);
     assert.equal(r.h.get('content-type'), 'text/html; charset=utf-8', u);
